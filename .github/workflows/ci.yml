@@ -7,8 +7,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        node: [18, 20, 22]
+        # The dev tools (vitest, tsup) need Node 22.18+; the library itself runs on Node 18+.
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,3 +21,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - if: matrix.node == 22
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+  runtime-node18:
+    # Checks that the built package still loads and runs on the oldest supported Node.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - run: |
+          node -e "const f=require('./dist/index.cjs');const d=new Uint8ClampedArray(64*64*4).fill(128);for(const n of f.presetNames)f.applyLook({width:64,height:64,data:d},n);console.log('ok',f.presetNames.length)"

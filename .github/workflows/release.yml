@@ -1,0 +1,31 @@
+name: Publish to npm
+# Runs when a GitHub Release is published. Needs the repository secret NPM_TOKEN
+# (an npm "Automation" or granular access token with publish rights).
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write # lets npm show where the package was built (provenance)
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Check the release tag matches package.json
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$VERSION" != "${{ github.event.release.tag_name }}" ]; then
+            echo "::error::Release tag ${{ github.event.release.tag_name }} does not match package.json version $VERSION"
+            exit 1
+          fi
+      - run: npm ci
+      # prepublishOnly runs typecheck, tests and build first.
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
