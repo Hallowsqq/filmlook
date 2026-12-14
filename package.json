@@ -1,0 +1,79 @@
+{
+  "name": "filmlook",
+  "version": "0.1.0",
+  "description": "Retro film & old-camera looks for images: early phone, 2000s digicam, film stocks, cinema. Zero dependencies, works in the browser and Node.",
+  "keywords": [
+    "film",
+    "filter",
+    "retro",
+    "grain",
+    "halation",
+    "vintage",
+    "photo",
+    "image-processing",
+    "lut",
+    "canvas",
+    "digicam",
+    "y2k"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./canvas": {
+      "import": {
+        "types": "./dist/canvas.d.ts",
+        "default": "./dist/canvas.js"
+      },
+      "require": {
+        "types": "./dist/canvas.d.cts",
+        "default": "./dist/canvas.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
+    "examples": "tsx scripts/make-examples.ts",
+    "demo": "tsup && node scripts/build-demo.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hallowsqq/filmlook.git"
+  },
+  "homepage": "https://github.com/Hallowsqq/filmlook#readme",
+  "bugs": {
+    "url": "https://github.com/Hallowsqq/filmlook/issues"
+  }
+}
