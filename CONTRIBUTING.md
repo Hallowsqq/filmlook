@@ -28,7 +28,7 @@ npm run demo      # builds demo/index.html
 
 ## Adding a preset
 
-Name it after a kind of camera or film, not a brand or a product (`slide-film`, not a film stock's trademark). Add it to `src/presets.ts`, run `npm run examples`, and include the picture in your pull request.
+Use a stable ID and a specific model or film label. Describe the creative interpretation without claiming endorsement. Add it to `src/presets.ts`, run `npm run examples`, and include the picture in your pull request.
 
 ## Good first issues
 

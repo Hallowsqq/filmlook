@@ -9,8 +9,8 @@ const preset = (p: Preset): Preset => p;
 export const presets: Record<string, Preset> = {
   'early-phone': preset({
     name: 'early-phone',
-    label: 'Early phone',
-    description: 'First-generation phone camera: 2 MP, soft, warm-green cast, noisy shadows, oversharpened edges.',
+    label: 'iPhone (1st generation)',
+    description: '2007 · 2 MP, soft, warm-green cast, noisy shadows, oversharpened edges.',
     steps: [
       { effect: 'resample', megapixels: 2 },
       { effect: 'blur', radius: 0.8 },
@@ -23,8 +23,8 @@ export const presets: Record<string, Preset> = {
   }),
   'phone-2010': preset({
     name: 'phone-2010',
-    label: 'Phone 2010',
-    description: 'Early-2010s phone: crisp and cool, punchy contrast, slightly blue shadows.',
+    label: 'iPhone 4',
+    description: '2010 · 5 MP, crisp and cool, punchy contrast, slightly blue shadows.',
     steps: [
       { effect: 'resample', megapixels: 5 },
       { effect: 'adjust', temperature: -0.2, contrast: 0.18, saturation: 0.18 },
@@ -36,8 +36,8 @@ export const presets: Record<string, Preset> = {
   }),
   'digicam-2003': preset({
     name: 'digicam-2003',
-    label: 'Digicam 2003',
-    description: 'Compact CCD camera from the early 2000s: blurry, bright, blown highlights, cyan shadows, colour fringes and an orange date stamp.',
+    label: 'Canon PowerShot A10',
+    description: '2001 · 1.3 MP CCD, blurry, bright, blown highlights, cyan shadows, colour fringes and an orange date stamp.',
     steps: [
       { effect: 'resample', megapixels: 1.3 },
       { effect: 'blur', radius: 1.1 },
@@ -51,9 +51,63 @@ export const presets: Record<string, Preset> = {
       { effect: 'dateStamp' },
     ],
   }),
+  'nokia-7650': preset({
+    name: 'nokia-7650',
+    label: 'Nokia 7650',
+    description: '2002 · VGA softness, muted colours and speckled blue shadows.',
+    steps: [
+      { effect: 'resample', megapixels: 0.3072 },
+      { effect: 'blur', radius: 1.6 },
+      { effect: 'adjust', temperature: -0.32, saturation: -0.38, fade: 0.16 },
+      { effect: 'grain', amount: 0.55, size: 2.4, chroma: 0.85 },
+    ],
+  }),
+  'sony-dsc-t1': preset({
+    name: 'sony-dsc-t1',
+    label: 'Sony Cyber-shot DSC-T1',
+    description: '2003 · Bright party snapshots with cool whites and a glowing date stamp.',
+    steps: [
+      { effect: 'resample', megapixels: 5 },
+      { effect: 'adjust', exposure: 0.28, temperature: -0.24, contrast: 0.21, saturation: 0.14 },
+      { effect: 'bloom', amount: 0.32, threshold: 0.76, radius: 14 },
+      { effect: 'vignette', amount: 0.45 },
+      { effect: 'grain', amount: 0.24, chroma: 0.6 },
+      { effect: 'dateStamp' },
+    ],
+  }),
+  'canon-g7-x-ii': preset({
+    name: 'canon-g7-x-ii',
+    label: 'Canon PowerShot G7 X Mark II',
+    description: '2016 · Warm portraits with luminous skin and crisp detail.',
+    steps: [
+      { effect: 'adjust', exposure: 0.16, temperature: 0.22, tint: 0.08, saturation: 0.1 },
+      { effect: 'bloom', amount: 0.12, threshold: 0.78, radius: 20 },
+      { effect: 'sharpen', amount: 0.52, radius: 1.3 },
+    ],
+  }),
+  'fujifilm-x100v': preset({
+    name: 'fujifilm-x100v',
+    label: 'Fujifilm X100V',
+    description: '2020 · Muted greens, amber sun and gentle contrast for street scenes.',
+    steps: [
+      { effect: 'adjust', saturation: -0.19, contrast: 0.09, fade: 0.11 },
+      { effect: 'splitTone', shadows: '#215354', highlights: '#ffcc83', amount: 0.38 },
+      { effect: 'grain', amount: 0.17, size: 1.1 },
+    ],
+  }),
+  'leica-m11-monochrom': preset({
+    name: 'leica-m11-monochrom',
+    label: 'Leica M11 Monochrom',
+    description: '2023 · Clean black and white with deep shadows and finely etched detail.',
+    steps: [
+      { effect: 'monochrome', mix: [0.24, 0.61, 0.15] },
+      { effect: 'curve', rgb: [[0, 0], [0.25, 0.18], [0.7, 0.76], [1, 0.98]] },
+      { effect: 'sharpen', amount: 0.7, radius: 1.5 },
+    ],
+  }),
   'warm-portrait': preset({
     name: 'warm-portrait',
-    label: 'Warm portrait',
+    label: 'Kodak Portra 400',
     description: 'Portrait colour negative: soft contrast, gentle warm skin, pastel highlights, fine grain.',
     steps: [
       { effect: 'adjust', temperature: 0.18, contrast: -0.12, saturation: -0.08, fade: 0.2 },
@@ -66,7 +120,7 @@ export const presets: Record<string, Preset> = {
   }),
   'golden-hour': preset({
     name: 'golden-hour',
-    label: 'Golden hour',
+    label: 'Kodak Gold 200',
     description: 'Warm, saturated consumer colour film: golden highlights, rich reds, visible grain.',
     steps: [
       { effect: 'adjust', temperature: 0.4, saturation: 0.18, contrast: 0.08, fade: 0.1 },
@@ -79,7 +133,7 @@ export const presets: Record<string, Preset> = {
   }),
   'slide-film': preset({
     name: 'slide-film',
-    label: 'Slide film',
+    label: 'Fujifilm Velvia 50',
     description: 'Colour reversal film: deep blacks, high contrast, saturated blues and greens, fine grain.',
     steps: [
       { effect: 'adjust', contrast: 0.28, saturation: 0.3, temperature: -0.1 },
@@ -91,7 +145,7 @@ export const presets: Record<string, Preset> = {
   }),
   'classic-bw': preset({
     name: 'classic-bw',
-    label: 'Classic B&W',
+    label: 'Kodak Tri-X 400',
     description: 'Black-and-white film with a red-leaning channel mix, punchy midtones and heavy grain.',
     steps: [
       { effect: 'monochrome', mix: [0.4, 0.45, 0.15] },
@@ -103,7 +157,7 @@ export const presets: Record<string, Preset> = {
   }),
   disposable: preset({
     name: 'disposable',
-    label: 'Disposable',
+    label: 'Kodak FunSaver',
     description: 'Single-use camera with flash: bright, plastic-lens softness, green tint, light leak, heavy grain.',
     steps: [
       { effect: 'blur', radius: 0.9 },
@@ -117,7 +171,7 @@ export const presets: Record<string, Preset> = {
   }),
   instant: preset({
     name: 'instant',
-    label: 'Instant',
+    label: 'Polaroid SX-70',
     description: 'Instant print: faded blacks, low contrast, cool shadows, creamy yellow highlights.',
     steps: [
       { effect: 'blur', radius: 0.6 },
@@ -131,7 +185,7 @@ export const presets: Record<string, Preset> = {
   }),
   cinema: preset({
     name: 'cinema',
-    label: 'Cinema',
+    label: 'ARRI ALEXA Mini',
     description: 'Digital cinema grade: soft log-to-film curve, teal shadows, warm skin, red halation, 2.39:1 frame.',
     steps: [
       { effect: 'adjust', contrast: -0.05, saturation: -0.08 },

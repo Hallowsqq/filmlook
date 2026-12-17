@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filmlook demo</title>
-<meta name="claude:search" content="A demo of filmlook, an open-source JavaScript library that gives photos retro looks: early phone camera, 2000s digicam with date stamp, film stocks, instant prints and a cinema grade. Drop in a photo, pick a look from a film strip of previews, compare before and after with a split slider, and copy the code. Looks like a photo light table with a film strip.">
+<meta name="description" content="A demo of filmlook, an open-source JavaScript library that gives photos retro looks: iPhone 4, Sony Cyber-shot DSC-T1 with date stamp, film stocks, instant prints and a cinema grade. Drop in a photo, pick a look from a film strip of previews, compare before and after with a split slider, and copy the code. Looks like a photo light table with a film strip.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -69,10 +69,6 @@ pre{margin:0;overflow-x:auto;background:var(--panel);border:1px solid var(--line
 h3{font:700 24px/1.05 'Barlow Condensed',sans-serif;margin:0}
 ul{margin:8px 0 0;padding-left:20px}
 li{margin:4px 0}
-.full{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;place-items:center;padding:16px;z-index:5}
-.full.on{display:grid}
-.full img{max-width:100%;max-height:calc(100% - 70px);border-radius:6px}
-.full p{color:#eee;margin:10px 0 0;text-align:center;font-size:14px}
 @media(max-width:860px){.main,.code{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.frame,.frame canvas{width:150px}.panel h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.busy{transition:none}}
@@ -83,7 +79,7 @@ li{margin:4px 0}
   <div class="head">
     <div>
       <h1>filmlook</h1>
-      <p class="lede">Retro camera and film looks for any image, in the browser or Node. Zero dependencies. Drop a photo anywhere on this page to try it.</p>
+      <p class="lede">From the original iPhone to the Fujifilm X100V. Drop a photo, then swipe through 15 camera and film looks.</p>
     </div>
     <div class="pkg">npm install filmlook</div>
   </div>
@@ -96,24 +92,25 @@ li{margin:4px 0}
         <span class="tag l">Original</span><span class="tag r" id="lookTag">Look</span>
         <span class="busy" id="busy">Developing…</span>
       </div>
-      <p class="hint" style="margin-top:8px">Drag across the photo to move the split. The sample scene is drawn by code; your own photo stays in this browser.</p>
+      <p class="hint" style="margin-top:8px">Drag across the photo to move the split. Photos stay on this device. Links share settings only. JPEGs save up to 4096 px.</p>
     </div>
     <div class="panel">
       <div>
-        <h2 id="pName">Digicam 2003</h2>
+        <h2 id="pName">Canon PowerShot A10</h2>
         <p class="desc" id="pDesc"></p>
       </div>
       <div>
         <label for="intensity">Intensity <output id="iOut">100%</output></label>
         <input type="range" id="intensity" min="0" max="100" value="100">
       </div>
-      <label class="check" for="stamp"><input type="checkbox" id="stamp" checked> Date stamp (looks that have one)</label>
+      <label class="check" for="stamp"><input type="checkbox" id="stamp" checked> Date stamp</label>
       <div class="row">
         <label class="file primary" for="file">Open photo<input type="file" id="file" accept="image/*"></label>
         <button id="reroll" type="button">New grain</button>
       </div>
       <div class="row">
-        <button id="fullBtn" type="button">Full size</button>
+        <button id="fullBtn" type="button">Save JPEG</button>
+        <button id="link" type="button">Copy look link</button>
         <button id="sample" type="button">Sample scene</button>
       </div>
       <p class="hint" id="info"></p>
@@ -129,14 +126,13 @@ li{margin:4px 0}
   <div>
     <h3>What's inside</h3>
     <ul>
-      <li>10 presets, each a readable list of steps you can tweak with <code>extendPreset</code>.</li>
+      <li>15 independent interpretations of cameras and film, each a readable list of steps you can tweak with <code>extendPreset</code>.</li>
       <li>16 effects: tone curves, split toning, .cube LUTs, grain and sensor noise, halation, bloom, chromatic aberration, light leaks, low-res sensor, LED date stamp, letterbox.</li>
       <li>Same seed, same result, at any resolution.</li>
       <li>ESM and CommonJS, typed, MIT licensed.</li>
     </ul>
   </div>
 </div></div>
-<div class="full" id="full"><div><img id="fullImg" alt="Full size result"><p>Right-click or long-press the image to save it. Tap outside to close.</p></div></div>
 <script>/*LIBRARY*/</script>
 <script>/*SCENE*/</script>
 <script>
@@ -145,6 +141,16 @@ li{margin:4px 0}
   const $ = (id) => document.getElementById(id);
   const before = $('before'), after = $('after'), stage = $('stage'), split = $('split');
   const state = { look: 'digicam-2003', intensity: 1, seed: 7, stamp: true, pos: 0.5 };
+  const params = new URLSearchParams(location.search);
+  if (F.presetNames.includes(params.get('look'))) state.look = params.get('look');
+  const percent = Number(params.get('strength') ?? 100);
+  if (Number.isInteger(percent) && percent >= 0 && percent <= 100) state.intensity = percent / 100;
+  const seed = Number(params.get('seed'));
+  if (Number.isInteger(seed) && seed >= 1 && seed <= 9999) state.seed = seed;
+  state.stamp = params.get('stamp') !== '0';
+  $('stamp').checked = state.stamp;
+  $('intensity').value = Math.round(state.intensity * 100);
+  $('iOut').textContent = $('intensity').value + '%';
   let source = null; // ImageData at preview size
   let bitmap = null; // full-size source for "Full size"
   const PREVIEW = 1100, THUMB = 240;
@@ -167,6 +173,7 @@ li{margin:4px 0}
       $('busy').classList.remove('on');
     }, 0));
     const p = F.presets[state.look];
+    $('stamp').parentElement.style.display = p.steps.some(s => s.effect === 'dateStamp') ? '' : 'none';
     $('pName').textContent = p.label; $('pDesc').textContent = p.description; $('lookTag').textContent = p.label;
     const o = [];
     if (state.intensity !== 1) o.push('intensity: ' + state.intensity);
@@ -177,14 +184,16 @@ li{margin:4px 0}
 
   function renderThumbs() {
     const small = scale(before, THUMB);
-    $('frames').innerHTML = F.presetNames.map((n) => '<button class="frame" type="button" data-n="' + n + '" aria-pressed="' + (n === state.look) + '"><canvas></canvas><span>' + F.presets[n].label.toUpperCase() + '</span></button>').join('');
+    $('frames').innerHTML = F.presetNames.map((n) => '<button class="frame" type="button" data-n="' + n + '" aria-pressed="' + (n === state.look) + '"><canvas></canvas><span>' + F.presets[n].label + '</span></button>').join('');
     const frames = [...$('frames').children];
     let i = 0;
-    const next = () => { if (i >= frames.length) return; const f = frames[i++]; toCanvas(f.querySelector('canvas'), F.applyLook(small, f.dataset.n, { seed: state.seed, dateStamp: state.stamp })); setTimeout(next, 0); };
+    const next = () => { if (!frames[0].isConnected || i >= frames.length) return; const f = frames[i++]; toCanvas(f.querySelector('canvas'), F.applyLook(small, f.dataset.n, { seed: state.seed, dateStamp: state.stamp })); setTimeout(next, 0); };
+    $('frames').scrollLeft = frames[F.presetNames.indexOf(state.look)].offsetLeft - 16;
     next();
   }
 
   function load(img) {
+    bitmap?.close?.();
     bitmap = img;
     source = scale(img, PREVIEW);
     toCanvas(before, source);
@@ -217,18 +226,40 @@ li{margin:4px 0}
   $('sample').addEventListener('click', sample);
   $('file').addEventListener('change', (e) => openFile(e.target.files[0]));
   $('copy').addEventListener('click', () => { navigator.clipboard.writeText($('snippet').textContent).then(() => { $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500); }, () => { $('copy').textContent = 'Select and copy'; }); });
-  $('fullBtn').addEventListener('click', () => {
-    if (!bitmap) return;
-    $('busy').classList.add('on');
-    setTimeout(() => {
-      const big = scale(bitmap, 4096);
-      const out = F.applyLook(big, state.look, opts());
-      const c = document.createElement('canvas'); toCanvas(c, out);
-      c.toBlob((b) => { $('fullImg').src = URL.createObjectURL(b); $('full').classList.add('on'); $('busy').classList.remove('on'); }, 'image/jpeg', 0.92);
-    }, 30);
+  $('link').addEventListener('click', async () => {
+    const url = new URL(location.pathname, location.origin === 'null' ? location.href : location.origin);
+    url.search = new URLSearchParams({
+      look: state.look, strength: $('intensity').value, seed: state.seed, stamp: Number(state.stamp)
+    });
+    try {
+      await navigator.clipboard.writeText(url.href);
+      $('info').textContent = 'Look link copied. Your photo stays private.';
+    } catch {
+      prompt('Copy this look link', url.href);
+    }
   });
-  $('full').addEventListener('click', (e) => { if (e.target.tagName !== 'IMG') $('full').classList.remove('on'); });
-
+  $('fullBtn').addEventListener('click', async () => {
+    if (!bitmap) return;
+    const name = state.look;
+    $('fullBtn').disabled = true;
+    $('busy').classList.add('on');
+    try {
+      const c = document.createElement('canvas');
+      toCanvas(c, F.applyLook(scale(bitmap, 4096), name, opts()));
+      const blob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.92));
+      if (!blob) throw new Error('JPEG encoding failed');
+      const a = document.createElement('a');
+      a.download = 'filmlook-' + name + '.jpg';
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } catch {
+      $('info').textContent = 'Could not save the JPEG. Try a smaller image.';
+    } finally {
+      $('fullBtn').disabled = false;
+      $('busy').classList.remove('on');
+    }
+  });
   const move = (e) => { const r = stage.getBoundingClientRect(); setSplit((e.clientX - r.left) / r.width); };
   stage.addEventListener('pointerdown', (e) => { stage.setPointerCapture(e.pointerId); move(e); });
   stage.addEventListener('pointermove', (e) => { if (e.buttons) move(e); });

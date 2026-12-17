@@ -28,7 +28,7 @@ const date = new Date(2003, 6, 14);
 
 describe('applyLook', () => {
   it('runs every preset, keeps the size and returns valid pixels', () => {
-    expect(presetNames.length).toBeGreaterThanOrEqual(10);
+    expect(presetNames.length).toBeGreaterThanOrEqual(15);
     for (const name of presetNames) {
       const out = applyLook(scene, name, { date });
       expect(out.width).toBe(160);
@@ -215,6 +215,16 @@ describe('curves, colours and LUTs', () => {
 });
 
 describe('presets', () => {
+  it('keeps legacy IDs and renders distinct camera interpretations', () => {
+    expect(presets['early-phone'].label).toBe('iPhone (1st generation)');
+    expect(presets['phone-2010'].label).toBe('iPhone 4');
+    expect(presets['digicam-2003'].label).toBe('Canon PowerShot A10');
+    const ids = ['early-phone', 'phone-2010', 'digicam-2003', 'nokia-7650',
+      'sony-dsc-t1', 'canon-g7-x-ii', 'fujifilm-x100v', 'leica-m11-monochrom'];
+    const outputs = ids.map(id => applyLook(scene, id, { seed: 7, dateStamp: false }).data);
+    expect(new Set(outputs.map(data => data.join(','))).size).toBe(ids.length);
+  });
+
   it('have matching names, labels and descriptions', () => {
     for (const [key, p] of Object.entries(presets)) {
       expect(p.name).toBe(key);
