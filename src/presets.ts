@@ -75,6 +75,20 @@ export const presets: Record<string, Preset> = {
       { effect: 'dateStamp' },
     ],
   }),
+  'sony-mavica-fd7': preset({
+    name: 'sony-mavica-fd7',
+    label: 'Sony Mavica MVC-FD7',
+    description: '1997 · Floppy-disk snapshots with VGA pixels, amber highlights and olive shadows.',
+    steps: [
+      { effect: 'resample', megapixels: 0.3072, filter: 'nearest' },
+      { effect: 'adjust', temperature: 0.28, saturation: -0.17, contrast: 0.11, tint: -0.06 },
+      { effect: 'curve', rgb: [[0, 0.055], [0.24, 0.21], [0.65, 0.7], [0.9, 0.98], [1, 1]] },
+      { effect: 'splitTone', shadows: '#515929', highlights: '#ffbf68', amount: 0.31 },
+      { effect: 'sharpen', amount: 0.56, radius: 1.8 },
+      { effect: 'grain', amount: 0.25, size: 1.5, chroma: 0.42, shadows: 0.8 },
+      { effect: 'vignette', amount: 0.24, radius: 1.02 },
+    ],
+  }),
   'canon-g7-x-ii': preset({
     name: 'canon-g7-x-ii',
     label: 'Canon PowerShot G7 X Mark II',

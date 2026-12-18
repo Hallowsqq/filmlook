@@ -28,7 +28,7 @@ const date = new Date(2003, 6, 14);
 
 describe('applyLook', () => {
   it('runs every preset, keeps the size and returns valid pixels', () => {
-    expect(presetNames.length).toBeGreaterThanOrEqual(15);
+    expect(presetNames.length).toBeGreaterThanOrEqual(16);
     for (const name of presetNames) {
       const out = applyLook(scene, name, { date });
       expect(out.width).toBe(160);
@@ -220,9 +220,21 @@ describe('presets', () => {
     expect(presets['phone-2010'].label).toBe('iPhone 4');
     expect(presets['digicam-2003'].label).toBe('Canon PowerShot A10');
     const ids = ['early-phone', 'phone-2010', 'digicam-2003', 'nokia-7650',
-      'sony-dsc-t1', 'canon-g7-x-ii', 'fujifilm-x100v', 'leica-m11-monochrom'];
+      'sony-dsc-t1', 'sony-mavica-fd7', 'canon-g7-x-ii', 'fujifilm-x100v', 'leica-m11-monochrom'];
     const outputs = ids.map(id => applyLook(scene, id, { seed: 7, dateStamp: false }).data);
     expect(new Set(outputs.map(data => data.join(','))).size).toBe(ids.length);
+  });
+
+  it('keeps the Mavica VGA treatment repeatable and preserves the input size', () => {
+    const preset = presets['sony-mavica-fd7'];
+    expect(preset.label).toBe('Sony Mavica MVC-FD7');
+    expect(preset.steps[0]).toEqual({ effect: 'resample', megapixels: 0.3072, filter: 'nearest' });
+    const image = makeScene(720, 480);
+    const result = applyLook(image, preset.name, { seed: 7 });
+    expect([result.width, result.height]).toEqual([720, 480]);
+    expect(result.data.every((v, i) => v === image.data[i])).toBe(false);
+    const repeat = applyLook(image, preset, { seed: 7 });
+    expect(result.data.every((v, i) => v === repeat.data[i])).toBe(true);
   });
 
   it('have matching names, labels and descriptions', () => {

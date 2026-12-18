@@ -3,6 +3,7 @@ export const collection = {
   'fujifilm-x100v': ['camera',2020,'range','16614e 679b83 b2ccac eddcaa db925d','차분한 초록빛과 부드러운 햇살','Soft greens and amber sunlight','柔和的绿色与琥珀色阳光','穏やかな緑と琥珀色の日差し'],
   'golden-hour': ['film',1988,'gold','a44919 ed8823 ffc333 fde8a9 eb4431','따스한 노란빛과 선명한 빨강','Golden light and rich reds','金色暖光与鲜艳的红色','黄金色の光と鮮やかな赤'],
   'early-phone': ['phone',2007,'silver','375979 7095ac c4d3d9 f1dfbe b4afa2','은은한 녹색과 거친 그림자','Soft focus and grainy shadows','柔焦与带颗粒感的暗部','柔らかなピントと粒状感のある影'],
+  'sony-mavica-fd7': ['camera',1997,'mavica','76522b b5793d e7ac5e f8dba3 737846','호박빛 햇살과 올리브색 그림자','Amber light and olive shadows','琥珀色阳光与橄榄绿阴影','琥珀色の光とオリーブ色の影'],
   'sony-dsc-t1': ['camera',2003,'sony','3e559e 7291be b5d7ea f7e4c3 f8897b','차가운 플래시와 빛나는 하이라이트','Cool flash and glowing highlights','冷色闪光与明亮的高光','冷たい閃光とにじむハイライト'],
   'warm-portrait': ['film',1998,'portra','994659 c7777c e9ad93 f7d6b5 a6b69a','화사한 피부 톤과 파스텔 색감','Warm skin and pastel highlights','温暖的肤色与柔和的高光','温かい肌色と淡いハイライト'],
   'leica-m11-monochrom': ['camera',2023,'leica','313234 626262 969696 c4c4c4 f6f6f6','깊은 흑백과 섬세한 디테일','Deep blacks and fine detail','深邃的黑色与细腻的层次','深い黒と繊細なディテール'],
@@ -82,6 +83,24 @@ export function drawGear(kind, palette) {
     box(25,10,34,1,gray);box(25,47,34,1,gray);
     box(63,17,10,27,'#693f2b');
     for(let i=0;i<3;i++)for(const y of [18,41])box(64+i*3,y,2,2,light);
+  } else if(kind==='mavica') {
+    // The FD7's thick silver body, black grip and large zoom lens.
+    dial(14,6,10);
+    round(8,9,70,39,ink,4);
+    round(9,10,68,37,steel,3);
+    round(10,11,65,31,light,2);
+    box(11,12,61,1,white);
+    box(11,21,63,1,gray);
+    round(9,13,16,33,dark,3);
+    for(let y=19;y<42;y+=3) box(11,y,10,1,gray);
+    round(31,13,17,6,gray,1);
+    box(33,14,13,4,white);
+    disk(28,25,2,'#d74e25');
+    box(27,33,9,3,ink);
+    box(28,34,7,1,palette[2]);
+    box(12,45,60,1,gray);
+    lens(56,30,18);
+    box(50,24,3,2,palette[3]);
   } else if(kind==='fold') {
     round(18,9,52,40,ink,3);round(20,11,48,34,light);
     box(21,13,46,18,'#825142');disk(44,22,10,ink);disk(44,22,6,gray);disk(44,22,4,ink);

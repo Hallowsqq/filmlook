@@ -354,7 +354,7 @@ $('link').onclick=async()=>{
 };
 $('code').onclick=()=>{
   // New looks are not in npm 0.1.2 yet. Pass their steps as a portable recipe.
-  const previewKeys = ['nokia-7650','sony-dsc-t1','canon-g7-x-ii','fujifilm-x100v','leica-m11-monochrom'];
+  const previewKeys = ['sony-mavica-fd7','nokia-7650','sony-dsc-t1','canon-g7-x-ii','fujifilm-x100v','leica-m11-monochrom'];
   const recipe = previewKeys.includes(state.look)
     ? JSON.stringify(F.presets[state.look].steps,null,2)
     : JSON.stringify(state.look);

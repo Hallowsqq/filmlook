@@ -1,7 +1,7 @@
 # filmlook
 
 Retro camera and film looks for images, in a few lines of JavaScript.
-**[Try the live demo](https://noninggg.github.io/filmlook/)** with the original iPhone, Nokia 7650, Fujifilm X100V and more. Save a JPEG or copy a link to your settings. Photos stay on your device.
+**[Try the live demo](https://noninggg.github.io/filmlook/)** with the [Sony Mavica MVC-FD7](https://noninggg.github.io/filmlook/?look=sony-mavica-fd7), original iPhone, Fujifilm X100V and more. Save a JPEG or copy a link to your settings. Photos stay on your device.
 
 - **Zero dependencies.** Pure TypeScript on typed arrays. Runs in browsers, Web Workers, Node, Deno and Bun.
 - **Works on plain pixels.** Pass anything shaped like `ImageData` (`{ width, height, data }`), get the same back.
@@ -11,7 +11,7 @@ Retro camera and film looks for images, in a few lines of JavaScript.
 
 ![Every preset on the same test scene](docs/examples/contact-sheet.png)
 
-*Top left is the original test scene; the others are the 15 presets in the order of the table below.*
+*The 16 presets appear in the order of the table below. [View the original scene](docs/examples/original.png).*
 
 ## Install
 
@@ -70,6 +70,7 @@ await sharp(out.data, { raw: { width: out.width, height: out.height, channels: 4
 | `digicam-2003` | Canon PowerShot A10 | 2001 · 1.3 MP CCD, blurry, bright, blown highlights, cyan shadows, colour fringes and an orange date stamp. |
 | `nokia-7650` | Nokia 7650 | 2002 · VGA softness, muted colours and speckled blue shadows. |
 | `sony-dsc-t1` | Sony Cyber-shot DSC-T1 | 2003 · Bright party snapshots with cool whites and a glowing date stamp. |
+| `sony-mavica-fd7` | Sony Mavica MVC-FD7 | 1997 · Floppy-disk snapshots with VGA pixels, amber highlights and olive shadows. |
 | `canon-g7-x-ii` | Canon PowerShot G7 X Mark II | 2016 · Warm portraits with luminous skin and crisp detail. |
 | `fujifilm-x100v` | Fujifilm X100V | 2020 · Muted greens, amber sun and gentle contrast for street scenes. |
 | `leica-m11-monochrom` | Leica M11 Monochrom | 2023 · Clean black and white with deep shadows and finely etched detail. |

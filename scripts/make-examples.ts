@@ -12,9 +12,9 @@ const scene = makeScene(W, H);
 const date = new Date(2003, 6, 14);
 writeFileSync(`${out}/original.png`, encodePng(scene));
 
-// Contact sheet: original + presets at thumbnail size.
+// Contact sheet: all presets at thumbnail size.
 const tw = 300, th = 200, cols = 4;
-const thumbs = [makeScene(tw, th), ...presetNames.map((n) => applyLook(makeScene(tw, th), n, { seed: 7, date }))];
+const thumbs = presetNames.map((n) => applyLook(makeScene(tw, th), n, { seed: 7, date }));
 const rows = Math.ceil(thumbs.length / cols);
 const gap = 6;
 const sheet = { width: cols * tw + (cols + 1) * gap, height: rows * th + (rows + 1) * gap, data: new Uint8ClampedArray(0) };

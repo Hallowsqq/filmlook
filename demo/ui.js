@@ -36,7 +36,7 @@ export function languageIndex(...preferences) {
 export const words = {
   language:['언어 선택','Choose language','选择语言','言語を選択'],
   title:['카메라 스튜디오','Camera Studio','相机工作室','カメラスタジオ'],
-  description:['내 사진에 카메라와 필름 15종의 색감을 적용하고 원본과 비교해 보세요. 브라우저에서 저장하고 설정을 공유할 수 있어요.','Try 15 camera and film looks on your own photos. Compare, save and share your settings, right in your browser.','为照片试用 15 款相机和胶片滤镜，在浏览器中对比原图、保存照片或分享滤镜设置。','15種類のカメラやフィルムの色合いを写真でお試しください。ブラウザでオリジナルとの比較、保存、設定の共有ができます。'],
+  description:['내 사진에 카메라와 필름 16종의 색감을 적용하고 원본과 비교해 보세요. 브라우저에서 저장하고 설정을 공유할 수 있어요.','Try 16 camera and film looks on your own photos. Compare, save and share your settings, right in your browser.','为照片试用 16 款相机和胶片滤镜，在浏览器中对比原图、保存照片或分享滤镜设置。','16種類のカメラやフィルムの色合いを写真でお試しください。ブラウザでオリジナルとの比較、保存、設定の共有ができます。'],
   firstPhone:['iPhone (1세대)','iPhone (1st generation)','iPhone（第一代）','iPhone（初代）'],
   cameraType:['카메라','CAMERA','相机','カメラ'],
   filmType:['필름','FILM','胶片','フィルム'],
@@ -44,7 +44,7 @@ export const words = {
   watch:['소개 영상','Watch preview','观看演示','紹介動画'],
   tourTitle:['사진 한 장, 15가지 색감','One photo. 15 looks.','一张照片，15 种风格','1枚の写真、15通りの表情'],
   project:['코드에서도 만나는 filmlook','Build with filmlook','用 filmlook 开发','filmlook で開発する'],
-  projectNote:['브라우저와 Node.js에서 실행되는 오픈 소스 사진 필터입니다. npm의 기본 10종과 새로 만든 5종을 이곳에서 모두 체험하세요.','An open-source photo library for browsers and Node.js. Try the 10 npm presets and 5 preview looks here.','filmlook 是一款适用于浏览器和 Node.js 的开源照片处理库。这里可以试用 npm 版的 10 款滤镜和 5 款预览滤镜。','ブラウザと Node.js で使えるオープンソースの写真加工ライブラリです。npm 版の10種類に加え、新しい5種類のフィルターを先行体験できます。'],
+  projectNote:['브라우저와 Node.js에서 실행되는 오픈 소스 사진 필터입니다. 1997년형 Sony Mavica MVC-FD7을 포함한 16가지 색감을 만나보세요.','An open-source photo library for browsers and Node.js. Try 16 looks, including the 1997 Sony Mavica MVC-FD7.','适用于浏览器和 Node.js 的开源照片处理库。试用 16 种风格，包括 1997 年的 Sony Mavica MVC-FD7。','ブラウザと Node.js で使えるオープンソースの写真加工ライブラリです。1997年の Sony Mavica MVC-FD7 を含む16種類の色合いをお試しください。'],
   summary:['영상 내용','Video summary','视频简介','動画の概要'],
   transcript:['X100V, DSC-T1, Nokia 7650, G7 X Mark II, M11 Monochrom의 색감을 차례로 보여줍니다. 원본 비교와 즐겨찾기 사용법에 이어 해안 철길 사진에 적용한 15가지 필터와 원본을 두 장씩 비교합니다.','The preview shows the X100V, DSC-T1, Nokia 7650, G7 X Mark II and M11 Monochrom looks, then the compare slider and favorites. Eight pairs show the original coastal train scene and all 15 looks.','先展示 X100V、DSC-T1、Nokia 7650、G7 X Mark II 和 M11 Monochrom 的色调，再演示如何对比原图和收藏滤镜。最后分八组对比海边列车的原图和 15 种滤镜效果。','X100V、DSC-T1、Nokia 7650、G7 X Mark II、M11 Monochrom の色合いを紹介し、元の写真との比較やお気に入り登録の方法を実演します。最後に海沿いの電車の写真で、元の写真と15種類の仕上がりを2枚ずつ並べて比較します。'],
   installedCopy:['설치 명령어를 복사했습니다.','Install command copied.','已复制安装命令。','インストールコマンドをコピーしました。'],
