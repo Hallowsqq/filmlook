@@ -182,3 +182,9 @@ Ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) for 
 ## License
 
 MIT
+
+### GitHub Pages
+
+Run `npm ci` and `npm run pages` to build the static site in `site/`. The editor uses relative asset paths under `/filmlook/`. The video loads when the visitor opens the preview. The standalone demo still builds with `npm run demo`.
+
+Select **Settings → Pages → Build and deployment → GitHub Actions** in the repository. Push to `main` or run **Deploy demo to GitHub Pages** manually. The workflow publishes only `site/`. If you fork the project, update the canonical and social image URLs in `demo/pages-head.html`.

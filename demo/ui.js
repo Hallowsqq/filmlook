@@ -1,4 +1,6 @@
 const paths = {
+  play:'M8 5v14l12-7zM23 12a11 11 0 1 1-22 0 11 11 0 1 1 22 0',
+  copy:'M9 9h12v12H9zM15 6V3H3v12h3',
   heart:'M20.8 4.8a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21.4l8.8-8.8a5.5 5.5 0 0 0 0-7.8Z',
   upload:'M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
   download:'M12 3v13m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3',
@@ -14,6 +16,12 @@ const paths = {
 export const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
 
 export const words = {
+  watch:['소개 영상','Watch preview'],tourTitle:['사진 한 장, 15가지 색감','One photo. 15 looks.'],
+  project:['코드에서도 만나는 filmlook','Build with filmlook'],
+  projectNote:['브라우저와 Node.js에서 실행되는 오픈 소스 사진 필터입니다. npm의 기본 10종과 새로 만든 5종을 이곳에서 모두 체험하세요.','An open-source photo library for browsers and Node.js. Try the 10 npm presets and 5 preview looks here.'],
+  summary:['영상 내용','Video summary'],
+  transcript:['X100V, DSC-T1, Nokia 7650, G7 X Mark II, M11 Monochrom의 색감을 차례로 보여줍니다. 원본 비교와 즐겨찾기 사용법에 이어 해안 철길 사진에 적용한 15가지 필터와 원본을 두 장씩 비교합니다.','The preview shows the X100V, DSC-T1, Nokia 7650, G7 X Mark II and M11 Monochrom looks, then the compare slider and favorites. Eight pairs show the original coastal train scene and all 15 looks.'],
+  installedCopy:['설치 명령어를 복사했습니다.','Install command copied.'],
   open:['사진 열기','Open photo'],save:['저장하기','Save JPEG'],share:['필터 링크 복사','Copy look link'],
   favorite:['즐겨찾기','Favorite'],prev:['이전 필터','Previous look'],next:['다음 필터','Next look'],
   original:['원본','Original'],compare:['원본 비교','Compare'],expand:['사진 확대 및 축소','Toggle full screen'],

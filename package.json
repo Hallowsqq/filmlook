@@ -57,6 +57,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
     "examples": "tsx scripts/make-examples.ts",
+    "pages": "tsup && node scripts/build-pages.mjs",
     "demo": "tsup && node scripts/build-demo.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },

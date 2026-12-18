@@ -269,11 +269,34 @@ pre{overflow:auto;background:var(--tint);padding:16px;border-radius:10px;white-s
  .logo{font-size:22px}.bar{gap:4px}.bar button{font-size:12px}
  #tabs button{padding:0 6px;font-size:12px}
 }
+#watch,.projectLinks button{color:var(--accent);font-size:14px}
+#watch svg,.projectLinks svg{width:17px}
+#watch{margin-right:5px}
+.project{border-top:1px solid var(--line);padding:34px 0 42px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+.project p,#tour p{color:var(--muted);max-width:60ch;margin:9px 0;line-height:1.55;word-break:keep-all}
+.projectLinks,.tourHead{display:flex;align-items:center;gap:17px}
+.projectLinks a{color:var(--accent);font-weight:650;text-decoration:none;font-size:14px}
+.projectLinks a:hover{text-decoration:underline}
+.projectLinks button{padding:0;gap:6px}
+#install{background:var(--ink);color:white;flex-direction:row-reverse;gap:35px;height:56px;font-size:15px}
+#install svg{color:#c6d9cc}
+#tour{max-width:min(94vw,1050px);width:100%;background:var(--paper);color:var(--ink);padding:14px 22px 20px}
+.tourHead{justify-content:space-between;margin-bottom:10px}
+#tour video{display:block;width:100%;max-height:68vh;aspect-ratio:16/9;background:black;border-radius:10px}
+#tour summary{cursor:pointer;color:var(--muted);margin-top:14px;font-size:14px}
+dialog pre{max-height:50vh}
+@media(max-width:800px){
+ #watch{display:none}
+ .project{align-items:flex-start;flex-direction:column;gap:10px;padding:22px 0 35px}
+ .projectLinks{gap:12px;flex-wrap:wrap}
+ #tour{padding:9px 12px 16px}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap bar">
   <div class="logo"><i></i><i></i><i></i>filmlook</div>
+  <!-- PAGES_NAV -->
   <button id="language">EN</button>
   <button id="open" class="outline" data-icon="upload"><span data-t="open"></span></button>
   <input hidden type="file" id="file" accept="image/*">
@@ -333,6 +356,7 @@ pre{overflow:auto;background:var(--tint);padding:16px;border-radius:10px;white-s
     <button id="reroll" data-t="grain"></button>
     <button id="code" data-icon="code"><span data-t="code"></span></button>
   </footer>
+  <!-- PAGES_INFO -->
 </main>
 <dialog id="dialog"><button id="close" data-icon="close" data-tip="close"></button><h2 data-t="code"></h2><pre id="snippet"></pre><button id="copy" class="primary" data-t="copy"></button></dialog>
 <div id="toast" role="status"></div>
@@ -487,6 +511,8 @@ pre{overflow:auto;background:var(--tint);padding:16px;border-radius:10px;white-s
 
   // demo/ui.js
   var paths = {
+    play: "M8 5v14l12-7zM23 12a11 11 0 1 1-22 0 11 11 0 1 1 22 0",
+    copy: "M9 9h12v12H9zM15 6V3H3v12h3",
     heart: "M20.8 4.8a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21.4l8.8-8.8a5.5 5.5 0 0 0 0-7.8Z",
     upload: "M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4",
     download: "M12 3v13m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3",
@@ -504,6 +530,13 @@ pre{overflow:auto;background:var(--tint);padding:16px;border-radius:10px;white-s
   };
   var icon = (name) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
   var words = {
+    watch: ["\uC18C\uAC1C \uC601\uC0C1", "Watch preview"],
+    tourTitle: ["\uC0AC\uC9C4 \uD55C \uC7A5, 15\uAC00\uC9C0 \uC0C9\uAC10", "One photo. 15 looks."],
+    project: ["\uCF54\uB4DC\uC5D0\uC11C\uB3C4 \uB9CC\uB098\uB294 filmlook", "Build with filmlook"],
+    projectNote: ["\uBE0C\uB77C\uC6B0\uC800\uC640 Node.js\uC5D0\uC11C \uC2E4\uD589\uB418\uB294 \uC624\uD508 \uC18C\uC2A4 \uC0AC\uC9C4 \uD544\uD130\uC785\uB2C8\uB2E4. npm\uC758 \uAE30\uBCF8 10\uC885\uACFC \uC0C8\uB85C \uB9CC\uB4E0 5\uC885\uC744 \uC774\uACF3\uC5D0\uC11C \uBAA8\uB450 \uCCB4\uD5D8\uD558\uC138\uC694.", "An open-source photo library for browsers and Node.js. Try the 10 npm presets and 5 preview looks here."],
+    summary: ["\uC601\uC0C1 \uB0B4\uC6A9", "Video summary"],
+    transcript: ["X100V, DSC-T1, Nokia 7650, G7 X Mark II, M11 Monochrom\uC758 \uC0C9\uAC10\uC744 \uCC28\uB840\uB85C \uBCF4\uC5EC\uC90D\uB2C8\uB2E4. \uC6D0\uBCF8 \uBE44\uAD50\uC640 \uC990\uACA8\uCC3E\uAE30 \uC0AC\uC6A9\uBC95\uC5D0 \uC774\uC5B4 \uD574\uC548 \uCCA0\uAE38 \uC0AC\uC9C4\uC5D0 \uC801\uC6A9\uD55C 15\uAC00\uC9C0 \uD544\uD130\uC640 \uC6D0\uBCF8\uC744 \uB450 \uC7A5\uC529 \uBE44\uAD50\uD569\uB2C8\uB2E4.", "The preview shows the X100V, DSC-T1, Nokia 7650, G7 X Mark II and M11 Monochrom looks, then the compare slider and favorites. Eight pairs show the original coastal train scene and all 15 looks."],
+    installedCopy: ["\uC124\uCE58 \uBA85\uB839\uC5B4\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4.", "Install command copied."],
     open: ["\uC0AC\uC9C4 \uC5F4\uAE30", "Open photo"],
     save: ["\uC800\uC7A5\uD558\uAE30", "Save JPEG"],
     share: ["\uD544\uD130 \uB9C1\uD06C \uBCF5\uC0AC", "Copy look link"],
@@ -604,7 +637,8 @@ pre{overflow:auto;background:var(--tint);padding:16px;border-radius:10px;white-s
     clearTimeout(timer);
     timer = setTimeout(() => $("toast").classList.remove("show"), 2700);
   }
-  var workerCode = $("lib").textContent + `
+  var library = $("lib").src ? "importScripts(" + JSON.stringify($("lib").src) + ");" : $("lib").textContent;
+  var workerCode = library + `
 self.onmessage = ({data}) => {
   try {
     const out = Filmlook.applyLook(data.pixels, data.look, data.options);
@@ -885,7 +919,7 @@ self.onmessage = ({data}) => {
     if (stage.hasPointerCapture(e.pointerId)) move(e);
   };
   document.onkeydown = (e) => {
-    if ($("dialog").open || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector("dialog[open]") || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape" && stage.classList.contains("zoom")) $("expand").click();
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
@@ -931,7 +965,9 @@ self.onmessage = ({data}) => {
     }
   };
   $("code").onclick = () => {
-    $("snippet").textContent = "import { applyLook } from 'filmlook';\n\nconst result = applyLook(imageData, '" + state.look + "', " + JSON.stringify(options(), null, 2) + ");";
+    const previewKeys = ["nokia-7650", "sony-dsc-t1", "canon-g7-x-ii", "fujifilm-x100v", "leica-m11-monochrom"];
+    const recipe = previewKeys.includes(state.look) ? JSON.stringify(F.presets[state.look].steps, null, 2) : JSON.stringify(state.look);
+    $("snippet").textContent = "import { applyLook } from 'filmlook';\n\nconst look = " + recipe + ";\nconst result = applyLook(imageData, look, " + JSON.stringify(options(), null, 2) + ");";
     $("dialog").showModal();
   };
   $("close").onclick = () => $("dialog").close();
@@ -944,6 +980,29 @@ self.onmessage = ({data}) => {
       prompt(t("copy"), $("snippet").textContent);
     }
   };
+  if ($("tour")) {
+    const tour = $("tour"), player = tour.querySelector("video");
+    $("watch").onclick = $("tourBtn").onclick = () => {
+      tour.showModal();
+      if (!player.src) {
+        player.poster = "./poster.jpg";
+        player.src = "./studio.mp4";
+      }
+      player.play().catch(() => {
+      });
+    };
+    $("endTour").onclick = () => tour.close();
+    tour.onclose = () => player.pause();
+    $("install").onclick = async () => {
+      const command = $("install").textContent.trim();
+      try {
+        await navigator.clipboard.writeText(command);
+        toast("installedCopy");
+      } catch {
+        prompt(t("copy"), command);
+      }
+    };
+  }
   language();
   filter("all");
   select(state.look);

@@ -1,0 +1,20 @@
+<section class="project">
+  <div>
+    <h2 data-t="project"></h2>
+    <p data-t="projectNote"></p>
+    <div class="projectLinks">
+      <a href="https://github.com/Noninggg/filmlook" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.npmjs.com/package/filmlook" target="_blank" rel="noopener">npm ↗</a>
+      <button id="tourBtn" data-icon="play"><span data-t="watch"></span> · 0:51</button>
+    </div>
+  </div>
+  <button id="install" data-icon="copy"><code>npm install filmlook</code></button>
+</section>
+<dialog id="tour" aria-labelledby="tourTitle">
+  <div class="tourHead">
+    <h2 id="tourTitle" data-t="tourTitle"></h2>
+    <button id="endTour" data-icon="close" data-tip="close"></button>
+  </div>
+  <video controls playsinline preload="none" aria-labelledby="tourTitle"></video>
+  <details><summary data-t="summary"></summary><p data-t="transcript"></p></details>
+</dialog>

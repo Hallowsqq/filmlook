@@ -23,8 +23,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run demo
-      - run: mkdir site && cp demo/index.html site/index.html
+      - run: npm run pages
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

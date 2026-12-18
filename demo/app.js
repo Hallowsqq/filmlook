@@ -61,7 +61,10 @@ function toast(message) {
 
 // A dedicated worker keeps rendering out of the UI thread. Only queue the newest
 // pending preview so a fast slider drag cannot build up a backlog of renders.
-const workerCode = $('lib').textContent + `
+const library = $('lib').src
+  ? 'importScripts(' + JSON.stringify($('lib').src) + ');'
+  : $('lib').textContent;
+const workerCode = library + `
 self.onmessage = ({data}) => {
   try {
     const out = Filmlook.applyLook(data.pixels, data.look, data.options);
@@ -286,7 +289,7 @@ stage.onpointerdown=e=>{
 };
 stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))move(e);};
 document.onkeydown=e=>{
-  if($('dialog').open||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(document.querySelector('dialog[open]')||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape'&&stage.classList.contains('zoom')) $('expand').click();
   if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
     e.preventDefault();
@@ -323,7 +326,12 @@ $('link').onclick=async()=>{
   catch {prompt(t('share'),url.href);}
 };
 $('code').onclick=()=>{
-  $('snippet').textContent="import { applyLook } from 'filmlook';\n\nconst result = applyLook(imageData, '"+state.look+"', "+JSON.stringify(options(),null,2)+");";
+  // New looks are not in npm 0.1.2 yet. Pass their steps as a portable recipe.
+  const previewKeys = ['nokia-7650','sony-dsc-t1','canon-g7-x-ii','fujifilm-x100v','leica-m11-monochrom'];
+  const recipe = previewKeys.includes(state.look)
+    ? JSON.stringify(F.presets[state.look].steps,null,2)
+    : JSON.stringify(state.look);
+  $('snippet').textContent="import { applyLook } from 'filmlook';\n\nconst look = "+recipe+";\nconst result = applyLook(imageData, look, "+JSON.stringify(options(),null,2)+");";
   $('dialog').showModal();
 };
 $('close').onclick=()=>$('dialog').close();
@@ -331,6 +339,24 @@ $('copy').onclick=async()=>{
   try {await navigator.clipboard.writeText($('snippet').textContent);$('dialog').close();toast('copiedCode');}
   catch {prompt(t('copy'),$('snippet').textContent);}
 };
+if ($('tour')) {
+  const tour=$('tour'), player=tour.querySelector('video');
+  $('watch').onclick=$('tourBtn').onclick=()=>{
+    tour.showModal();
+    if(!player.src) {
+      player.poster='./poster.jpg';
+      player.src='./studio.mp4';
+    }
+    player.play().catch(()=>{}); // Native controls remain available if autoplay is disabled.
+  };
+  $('endTour').onclick=()=>tour.close();
+  tour.onclose=()=>player.pause();
+  $('install').onclick=async()=>{
+    const command=$('install').textContent.trim();
+    try { await navigator.clipboard.writeText(command);toast('installedCopy'); }
+    catch {prompt(t('copy'),command);}
+  };
+}
 language();
 filter('all');
 select(state.look);

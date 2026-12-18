@@ -156,3 +156,25 @@ pre{overflow:auto;background:var(--tint);padding:16px;border-radius:10px;white-s
  .logo{font-size:22px}.bar{gap:4px}.bar button{font-size:12px}
  #tabs button{padding:0 6px;font-size:12px}
 }
+#watch,.projectLinks button{color:var(--accent);font-size:14px}
+#watch svg,.projectLinks svg{width:17px}
+#watch{margin-right:5px}
+.project{border-top:1px solid var(--line);padding:34px 0 42px;display:flex;align-items:center;justify-content:space-between;gap:32px}
+.project p,#tour p{color:var(--muted);max-width:60ch;margin:9px 0;line-height:1.55;word-break:keep-all}
+.projectLinks,.tourHead{display:flex;align-items:center;gap:17px}
+.projectLinks a{color:var(--accent);font-weight:650;text-decoration:none;font-size:14px}
+.projectLinks a:hover{text-decoration:underline}
+.projectLinks button{padding:0;gap:6px}
+#install{background:var(--ink);color:white;flex-direction:row-reverse;gap:35px;height:56px;font-size:15px}
+#install svg{color:#c6d9cc}
+#tour{max-width:min(94vw,1050px);width:100%;background:var(--paper);color:var(--ink);padding:14px 22px 20px}
+.tourHead{justify-content:space-between;margin-bottom:10px}
+#tour video{display:block;width:100%;max-height:68vh;aspect-ratio:16/9;background:black;border-radius:10px}
+#tour summary{cursor:pointer;color:var(--muted);margin-top:14px;font-size:14px}
+dialog pre{max-height:50vh}
+@media(max-width:800px){
+ #watch{display:none}
+ .project{align-items:flex-start;flex-direction:column;gap:10px;padding:22px 0 35px}
+ .projectLinks{gap:12px;flex-wrap:wrap}
+ #tour{padding:9px 12px 16px}
+}
