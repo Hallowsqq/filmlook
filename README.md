@@ -3,6 +3,8 @@
 Retro camera and film looks for images, in a few lines of JavaScript.
 Early phone cameras, a 2003 digicam with its orange date stamp, warm portrait film, slide film, black and white, disposables, instant prints and a cinema grade.
 
+**[Try the live demo](https://noninggg.github.io/filmlook/)**: drop in a photo and flip through the presets in your browser.
+
 - **Zero dependencies.** Pure TypeScript on typed arrays. Runs in browsers, Web Workers, Node, Deno and Bun.
 - **Works on plain pixels.** Pass anything shaped like `ImageData` (`{ width, height, data }`), get the same back.
 - **Looks are data.** Every preset is a short list of steps you can read, tweak and share as JSON.
@@ -161,7 +163,7 @@ Everything runs on the CPU with typed arrays, and blur cost does not grow with r
 
 ## Demo
 
-`npm run demo` builds `demo/index.html`, a single page where you can drop in a photo, flip through the presets on a film strip and compare before and after.
+Try it online at **[noninggg.github.io/filmlook](https://noninggg.github.io/filmlook/)**. To build it yourself, `npm run demo` builds `demo/index.html`, a single page where you can drop in a photo, flip through the presets on a film strip and compare before and after.
 
 ## Roadmap
 
