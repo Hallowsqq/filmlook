@@ -13,7 +13,10 @@
 <header><div class="wrap bar">
   <div class="logo"><i></i><i></i><i></i>filmlook</div>
   <!-- PAGES_NAV -->
-  <button id="language">EN</button>
+  <div class="locale" data-icon="globe">
+    <span id="currentLanguage" aria-hidden="true"></span>
+    <select id="language" data-tip="language"></select>
+  </div>
   <button id="open" class="outline" data-icon="upload"><span data-t="open"></span></button>
   <input hidden type="file" id="file" accept="image/*">
   <button id="link" class="outline" data-icon="link" data-tip="share"></button>

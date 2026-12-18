@@ -133,7 +133,15 @@ header{border-bottom:1px solid var(--line)}
 .logo i:nth-child(2){background:#efb33b}
 .logo i:nth-child(3){margin-right:11px}
 .outline,.scroll button{border-color:var(--line);background:#ffffff73}
-#language{font-size:13px;color:var(--muted);padding:0 6px}
+.locale{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:42px;padding:0 7px;color:var(--muted);font-size:14px;white-space:nowrap;border-radius:10px}
+.locale:after{content:"";width:5px;height:5px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:-3px 1px 0 2px}
+.locale:hover{background:#151d190d}
+.locale:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+#language{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:16px}
+html:lang(ja) body{font-family:Studio,"Hiragino Sans","Yu Gothic",sans-serif}
+html:lang(zh) body{font-family:Studio,"PingFang SC","Microsoft YaHei",sans-serif}
+:is(html:lang(zh),html:lang(ja)) :is(#type,#desc,.project p,#tour p){word-break:normal;letter-spacing:0}
+:is(html:lang(zh),html:lang(ja)) #type{font-family:inherit}
 .primary{background:var(--accent);color:white;padding:0 21px}
 .editor{align-items:stretch;gap:26px;margin-top:30px}
 #stage{flex:1;position:relative;isolation:isolate;overflow:hidden;background:#1d201f;border-radius:19px;aspect-ratio:1.5;min-width:0;display:grid;place-items:center}
@@ -237,7 +245,7 @@ pre{overflow:auto;background:var(--tint);padding:16px;border-radius:10px;white-s
 @media(max-width:680px){
  .bar{height:65px;gap:6px}.logo{font-size:25px}.logo i{width:5px;height:19px;margin-right:2px}.logo i:nth-child(3){margin-right:7px}
  .bar button{font-size:13px;height:37px;min-width:35px;padding:0 8px;gap:5px}
- #language{padding:0;min-width:28px;font-size:12px}
+ .locale{padding:0 4px;font-size:12px;gap:3px;height:37px}
  .bar svg{width:17px}#open span{display:none}#open{padding:0}
  .editor{margin-top:15px;gap:12px}.tools{inset:auto 10px 10px}
  .tools button{font-size:12px;height:34px;min-width:34px;padding:0 9px}
@@ -291,13 +299,28 @@ dialog pre{max-height:50vh}
  .projectLinks{gap:12px;flex-wrap:wrap}
  #tour{padding:9px 12px 16px}
 }
+
+@media(max-width:440px){
+ #currentLanguage{display:none}
+ .locale{padding:0;min-width:32px}
+ .bar #save{padding:0 6px}
+ html:lang(ja) #tabs button{padding:0 6px}
+}
+@media(max-width:360px){
+ .bar #save span{display:none}
+ .bar #save{padding:0}
+ html:lang(ja) #tabs button{padding:0 4px;font-size:11px}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap bar">
   <div class="logo"><i></i><i></i><i></i>filmlook</div>
   <!-- PAGES_NAV -->
-  <button id="language">EN</button>
+  <div class="locale" data-icon="globe">
+    <span id="currentLanguage" aria-hidden="true"></span>
+    <select id="language" data-tip="language"></select>
+  </div>
   <button id="open" class="outline" data-icon="upload"><span data-t="open"></span></button>
   <input hidden type="file" id="file" accept="image/*">
   <button id="link" class="outline" data-icon="link" data-tip="share"></button>
@@ -367,21 +390,21 @@ dialog pre{max-height:50vh}
 (() => {
   // demo/gear.js
   var collection = {
-    "fujifilm-x100v": ["camera", 2020, "range", "16614e 679b83 b2ccac eddcaa db925d", "\uCC28\uBD84\uD55C \uCD08\uB85D\uBE5B\uACFC \uBD80\uB4DC\uB7EC\uC6B4 \uD587\uC0B4", "Soft greens and amber sunlight"],
-    "golden-hour": ["film", 1988, "gold", "a44919 ed8823 ffc333 fde8a9 eb4431", "\uB530\uC2A4\uD55C \uB178\uB780\uBE5B\uACFC \uC120\uBA85\uD55C \uBE68\uAC15", "Golden light and rich reds"],
-    "early-phone": ["phone", 2007, "silver", "375979 7095ac c4d3d9 f1dfbe b4afa2", "\uC740\uC740\uD55C \uB179\uC0C9\uACFC \uAC70\uCE5C \uADF8\uB9BC\uC790", "Soft focus and grainy shadows"],
-    "sony-dsc-t1": ["camera", 2003, "sony", "3e559e 7291be b5d7ea f7e4c3 f8897b", "\uCC28\uAC00\uC6B4 \uD50C\uB798\uC2DC\uC640 \uBE5B\uB098\uB294 \uD558\uC774\uB77C\uC774\uD2B8", "Cool flash and glowing highlights"],
-    "warm-portrait": ["film", 1998, "portra", "994659 c7777c e9ad93 f7d6b5 a6b69a", "\uD654\uC0AC\uD55C \uD53C\uBD80 \uD1A4\uACFC \uD30C\uC2A4\uD154 \uC0C9\uAC10", "Warm skin and pastel highlights"],
-    "leica-m11-monochrom": ["camera", 2023, "leica", "313234 626262 969696 c4c4c4 f6f6f6", "\uAE4A\uC740 \uD751\uBC31\uACFC \uC12C\uC138\uD55C \uB514\uD14C\uC77C", "Deep blacks and fine detail"],
-    "instant": ["camera", 1972, "fold", "865435 a98464 e3c29a f1e7cf 8bbab7", "\uBC14\uB79C \uAC80\uC815\uACFC \uD06C\uB9BC\uBE5B \uD558\uC774\uB77C\uC774\uD2B8", "Faded blacks and creamy whites"],
-    "canon-g7-x-ii": ["camera", 2016, "compact", "813f32 c47050 eda278 ffdda6 878c71", "\uC0B4\uAD6C\uBE5B \uD53C\uBD80\uC640 \uB610\uB837\uD55C \uC724\uACFD", "Peachy skin and crisp detail"],
-    "phone-2010": ["phone", 2010, "black", "265872 4284a9 82bcd7 cddae0 f3d9b0", "\uD478\uB978 \uADF8\uB9BC\uC790\uC640 \uC120\uBA85\uD55C \uB300\uBE44", "Blue shadows and crisp contrast"],
-    "digicam-2003": ["camera", 2001, "canon", "9a4c15 dc8d49 f4cb8c 81ada7 548b96", "\uCCAD\uB85D\uBE5B \uADF8\uB9BC\uC790\uC640 \uBC88\uC9C0\uB294 \uBE5B", "Cyan shadows and blooming light"],
-    "nokia-7650": ["phone", 2002, "nokia", "51488f 8277b9 a7b7df d4dae1 c2bd9c", "\uB0AE\uC740 \uD574\uC0C1\uB3C4\uC640 \uD478\uB978 \uB178\uC774\uC988", "VGA softness and blue noise"],
-    "slide-film": ["film", 1990, "velvia", "006057 17916a 99c652 cecdaa bf4075", "\uC9D9\uC740 \uB179\uC74C\uACFC \uC0DD\uC0DD\uD55C \uD30C\uB791", "Rich greens and vivid blues"],
-    "classic-bw": ["film", 1954, "tri", "414243 737474 9e9e9e d2d2d0 f4ce39", "\uAC70\uCE5C \uC785\uC790\uC640 \uAC15\uB82C\uD55C \uD751\uBC31", "Bold monochrome and coarse grain"],
-    disposable: ["camera", 1987, "fun", "994122 e7422a ffbc19 ffe670 709659", "\uAC70\uCE5C \uC785\uC790 \uC0AC\uC774\uB85C \uC2A4\uBA70\uB4DC\uB294 \uBE5B", "Light leaks and punchy grain"],
-    cinema: ["camera", 2015, "cine", "235566 418693 7ab2b6 f4c68d d57146", "\uCCAD\uB85D\uBE5B\uACFC \uC8FC\uD669\uBE5B\uC758 \uC601\uD654 \uAC19\uC740 \uB300\uBE44", "Cinematic teal and amber"]
+    "fujifilm-x100v": ["camera", 2020, "range", "16614e 679b83 b2ccac eddcaa db925d", "\uCC28\uBD84\uD55C \uCD08\uB85D\uBE5B\uACFC \uBD80\uB4DC\uB7EC\uC6B4 \uD587\uC0B4", "Soft greens and amber sunlight", "\u67D4\u548C\u7684\u7EFF\u8272\u4E0E\u7425\u73C0\u8272\u9633\u5149", "\u7A4F\u3084\u304B\u306A\u7DD1\u3068\u7425\u73C0\u8272\u306E\u65E5\u5DEE\u3057"],
+    "golden-hour": ["film", 1988, "gold", "a44919 ed8823 ffc333 fde8a9 eb4431", "\uB530\uC2A4\uD55C \uB178\uB780\uBE5B\uACFC \uC120\uBA85\uD55C \uBE68\uAC15", "Golden light and rich reds", "\u91D1\u8272\u6696\u5149\u4E0E\u9C9C\u8273\u7684\u7EA2\u8272", "\u9EC4\u91D1\u8272\u306E\u5149\u3068\u9BAE\u3084\u304B\u306A\u8D64"],
+    "early-phone": ["phone", 2007, "silver", "375979 7095ac c4d3d9 f1dfbe b4afa2", "\uC740\uC740\uD55C \uB179\uC0C9\uACFC \uAC70\uCE5C \uADF8\uB9BC\uC790", "Soft focus and grainy shadows", "\u67D4\u7126\u4E0E\u5E26\u9897\u7C92\u611F\u7684\u6697\u90E8", "\u67D4\u3089\u304B\u306A\u30D4\u30F3\u30C8\u3068\u7C92\u72B6\u611F\u306E\u3042\u308B\u5F71"],
+    "sony-dsc-t1": ["camera", 2003, "sony", "3e559e 7291be b5d7ea f7e4c3 f8897b", "\uCC28\uAC00\uC6B4 \uD50C\uB798\uC2DC\uC640 \uBE5B\uB098\uB294 \uD558\uC774\uB77C\uC774\uD2B8", "Cool flash and glowing highlights", "\u51B7\u8272\u95EA\u5149\u4E0E\u660E\u4EAE\u7684\u9AD8\u5149", "\u51B7\u305F\u3044\u9583\u5149\u3068\u306B\u3058\u3080\u30CF\u30A4\u30E9\u30A4\u30C8"],
+    "warm-portrait": ["film", 1998, "portra", "994659 c7777c e9ad93 f7d6b5 a6b69a", "\uD654\uC0AC\uD55C \uD53C\uBD80 \uD1A4\uACFC \uD30C\uC2A4\uD154 \uC0C9\uAC10", "Warm skin and pastel highlights", "\u6E29\u6696\u7684\u80A4\u8272\u4E0E\u67D4\u548C\u7684\u9AD8\u5149", "\u6E29\u304B\u3044\u808C\u8272\u3068\u6DE1\u3044\u30CF\u30A4\u30E9\u30A4\u30C8"],
+    "leica-m11-monochrom": ["camera", 2023, "leica", "313234 626262 969696 c4c4c4 f6f6f6", "\uAE4A\uC740 \uD751\uBC31\uACFC \uC12C\uC138\uD55C \uB514\uD14C\uC77C", "Deep blacks and fine detail", "\u6DF1\u9083\u7684\u9ED1\u8272\u4E0E\u7EC6\u817B\u7684\u5C42\u6B21", "\u6DF1\u3044\u9ED2\u3068\u7E4A\u7D30\u306A\u30C7\u30A3\u30C6\u30FC\u30EB"],
+    "instant": ["camera", 1972, "fold", "865435 a98464 e3c29a f1e7cf 8bbab7", "\uBC14\uB79C \uAC80\uC815\uACFC \uD06C\uB9BC\uBE5B \uD558\uC774\uB77C\uC774\uD2B8", "Faded blacks and creamy whites", "\u892A\u8272\u7684\u9ED1\u4E0E\u5976\u6CB9\u767D", "\u8272\u3042\u305B\u305F\u9ED2\u3068\u30AF\u30EA\u30FC\u30E0\u8272\u306E\u767D"],
+    "canon-g7-x-ii": ["camera", 2016, "compact", "813f32 c47050 eda278 ffdda6 878c71", "\uC0B4\uAD6C\uBE5B \uD53C\uBD80\uC640 \uB610\uB837\uD55C \uC724\uACFD", "Peachy skin and crisp detail", "\u871C\u6843\u8272\u808C\u80A4\u4E0E\u6E05\u6670\u7684\u8F6E\u5ED3", "\u6843\u8272\u306E\u808C\u3068\u306F\u3063\u304D\u308A\u3057\u305F\u8F2A\u90ED"],
+    "phone-2010": ["phone", 2010, "black", "265872 4284a9 82bcd7 cddae0 f3d9b0", "\uD478\uB978 \uADF8\uB9BC\uC790\uC640 \uC120\uBA85\uD55C \uB300\uBE44", "Blue shadows and crisp contrast", "\u504F\u84DD\u7684\u9634\u5F71\u4E0E\u9C9C\u660E\u7684\u5BF9\u6BD4", "\u9752\u307F\u306E\u3042\u308B\u5F71\u3068\u5F37\u3044\u30B3\u30F3\u30C8\u30E9\u30B9\u30C8"],
+    "digicam-2003": ["camera", 2001, "canon", "9a4c15 dc8d49 f4cb8c 81ada7 548b96", "\uCCAD\uB85D\uBE5B \uADF8\uB9BC\uC790\uC640 \uBC88\uC9C0\uB294 \uBE5B", "Cyan shadows and blooming light", "\u9752\u8272\u9634\u5F71\u4E0E\u6726\u80E7\u7684\u5149\u6655", "\u9752\u7DD1\u306E\u5F71\u3068\u67D4\u3089\u304B\u306A\u5149\u306E\u306B\u3058\u307F"],
+    "nokia-7650": ["phone", 2002, "nokia", "51488f 8277b9 a7b7df d4dae1 c2bd9c", "\uB0AE\uC740 \uD574\uC0C1\uB3C4\uC640 \uD478\uB978 \uB178\uC774\uC988", "VGA softness and blue noise", "\u4F4E\u5206\u8FA8\u7387\u4E0E\u84DD\u8272\u566A\u70B9", "\u4F4E\u89E3\u50CF\u5EA6\u306E\u8CEA\u611F\u3068\u9752\u3044\u30CE\u30A4\u30BA"],
+    "slide-film": ["film", 1990, "velvia", "006057 17916a 99c652 cecdaa bf4075", "\uC9D9\uC740 \uB179\uC74C\uACFC \uC0DD\uC0DD\uD55C \uD30C\uB791", "Rich greens and vivid blues", "\u6D53\u90C1\u7684\u7EFF\u8272\u4E0E\u9C9C\u8273\u7684\u84DD\u8272", "\u6DF1\u3044\u7DD1\u3068\u9BAE\u3084\u304B\u306A\u9752"],
+    "classic-bw": ["film", 1954, "tri", "414243 737474 9e9e9e d2d2d0 f4ce39", "\uAC70\uCE5C \uC785\uC790\uC640 \uAC15\uB82C\uD55C \uD751\uBC31", "Bold monochrome and coarse grain", "\u7C97\u9897\u7C92\u4E0E\u5F3A\u70C8\u7684\u9ED1\u767D\u5BF9\u6BD4", "\u7C97\u3044\u7C92\u5B50\u3068\u529B\u5F37\u3044\u30E2\u30CE\u30AF\u30ED"],
+    disposable: ["camera", 1987, "fun", "994122 e7422a ffbc19 ffe670 709659", "\uAC70\uCE5C \uC785\uC790 \uC0AC\uC774\uB85C \uC2A4\uBA70\uB4DC\uB294 \uBE5B", "Light leaks and punchy grain", "\u6F0F\u5149\u4E0E\u9C9C\u660E\u7684\u9897\u7C92\u611F", "\u5149\u6F0F\u308C\u3068\u304F\u3063\u304D\u308A\u3057\u305F\u7C92\u5B50"],
+    cinema: ["camera", 2015, "cine", "235566 418693 7ab2b6 f4c68d d57146", "\uCCAD\uB85D\uBE5B\uACFC \uC8FC\uD669\uBE5B\uC758 \uC601\uD654 \uAC19\uC740 \uB300\uBE44", "Cinematic teal and amber", "\u7535\u5F71\u611F\u7684\u9752\u6A59\u8272\u8C03", "\u6620\u753B\u306E\u3088\u3046\u306A\u9752\u7DD1\u3068\u7425\u73C0\u8272"]
   };
   function drawGear(kind, palette) {
     const canvas = document.createElement("canvas");
@@ -511,6 +534,7 @@ dialog pre{max-height:50vh}
 
   // demo/ui.js
   var paths = {
+    globe: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-5.5 5-5.5 15 0 20 5.5-5 5.5-15 0-20Z",
     play: "M8 5v14l12-7zM23 12a11 11 0 1 1-22 0 11 11 0 1 1 22 0",
     copy: "M9 9h12v12H9zM15 6V3H3v12h3",
     heart: "M20.8 4.8a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21.4l8.8-8.8a5.5 5.5 0 0 0 0-7.8Z",
@@ -529,49 +553,69 @@ dialog pre{max-height:50vh}
     lock: "M7 10V8a5 5 0 1 1 10 0v2M5 10h14v11H5zM12 14v3"
   };
   var icon = (name) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
+  var languages = [
+    { code: "ko", label: "\uD55C\uAD6D\uC5B4" },
+    { code: "en", label: "English" },
+    { code: "zh-Hans", label: "\u7B80\u4F53\u4E2D\u6587" },
+    { code: "ja", label: "\u65E5\u672C\u8A9E" }
+  ];
+  function languageIndex(...preferences) {
+    for (const value of preferences) {
+      const base = value?.toLowerCase().split("-")[0];
+      const index = languages.findIndex(({ code }) => code.split("-")[0] === base);
+      if (index >= 0) return index;
+    }
+    return languages.findIndex(({ code }) => code === "en");
+  }
   var words = {
-    watch: ["\uC18C\uAC1C \uC601\uC0C1", "Watch preview"],
-    tourTitle: ["\uC0AC\uC9C4 \uD55C \uC7A5, 15\uAC00\uC9C0 \uC0C9\uAC10", "One photo. 15 looks."],
-    project: ["\uCF54\uB4DC\uC5D0\uC11C\uB3C4 \uB9CC\uB098\uB294 filmlook", "Build with filmlook"],
-    projectNote: ["\uBE0C\uB77C\uC6B0\uC800\uC640 Node.js\uC5D0\uC11C \uC2E4\uD589\uB418\uB294 \uC624\uD508 \uC18C\uC2A4 \uC0AC\uC9C4 \uD544\uD130\uC785\uB2C8\uB2E4. npm\uC758 \uAE30\uBCF8 10\uC885\uACFC \uC0C8\uB85C \uB9CC\uB4E0 5\uC885\uC744 \uC774\uACF3\uC5D0\uC11C \uBAA8\uB450 \uCCB4\uD5D8\uD558\uC138\uC694.", "An open-source photo library for browsers and Node.js. Try the 10 npm presets and 5 preview looks here."],
-    summary: ["\uC601\uC0C1 \uB0B4\uC6A9", "Video summary"],
-    transcript: ["X100V, DSC-T1, Nokia 7650, G7 X Mark II, M11 Monochrom\uC758 \uC0C9\uAC10\uC744 \uCC28\uB840\uB85C \uBCF4\uC5EC\uC90D\uB2C8\uB2E4. \uC6D0\uBCF8 \uBE44\uAD50\uC640 \uC990\uACA8\uCC3E\uAE30 \uC0AC\uC6A9\uBC95\uC5D0 \uC774\uC5B4 \uD574\uC548 \uCCA0\uAE38 \uC0AC\uC9C4\uC5D0 \uC801\uC6A9\uD55C 15\uAC00\uC9C0 \uD544\uD130\uC640 \uC6D0\uBCF8\uC744 \uB450 \uC7A5\uC529 \uBE44\uAD50\uD569\uB2C8\uB2E4.", "The preview shows the X100V, DSC-T1, Nokia 7650, G7 X Mark II and M11 Monochrom looks, then the compare slider and favorites. Eight pairs show the original coastal train scene and all 15 looks."],
-    installedCopy: ["\uC124\uCE58 \uBA85\uB839\uC5B4\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4.", "Install command copied."],
-    open: ["\uC0AC\uC9C4 \uC5F4\uAE30", "Open photo"],
-    save: ["\uC800\uC7A5\uD558\uAE30", "Save JPEG"],
-    share: ["\uD544\uD130 \uB9C1\uD06C \uBCF5\uC0AC", "Copy look link"],
-    favorite: ["\uC990\uACA8\uCC3E\uAE30", "Favorite"],
-    prev: ["\uC774\uC804 \uD544\uD130", "Previous look"],
-    next: ["\uB2E4\uC74C \uD544\uD130", "Next look"],
-    original: ["\uC6D0\uBCF8", "Original"],
-    compare: ["\uC6D0\uBCF8 \uBE44\uAD50", "Compare"],
-    expand: ["\uC0AC\uC9C4 \uD655\uB300 \uBC0F \uCD95\uC18C", "Toggle full screen"],
-    strength: ["\uD544\uD130 \uAC15\uB3C4", "Intensity"],
-    stamp: ["\uB0A0\uC9DC \uD45C\uC2DC", "Date stamp"],
-    random: ["\uB79C\uB364 \uD544\uD130", "Surprise me"],
-    reset: ["\uC124\uC815 \uCD08\uAE30\uD654", "Reset settings"],
-    collection: ["\uD544\uD130 \uCEEC\uB809\uC158", "Collection"],
-    all: ["\uC804\uCCB4", "All"],
-    camera: ["\uCE74\uBA54\uB77C", "Cameras"],
-    film: ["\uD544\uB984", "Film"],
-    phone: ["\uD734\uB300\uD3F0", "Phones"],
-    favorites: ["\uC990\uACA8\uCC3E\uAE30", "Favorites"],
-    back: ["\uC774\uC804 \uBAA9\uB85D", "Scroll back"],
-    forward: ["\uB2E4\uC74C \uBAA9\uB85D", "Scroll forward"],
-    empty: ["\uCE74\uBA54\uB77C \uC606 \uD558\uD2B8\uB97C \uB20C\uB7EC \uC88B\uC544\uD558\uB294 \uD544\uD130\uB97C \uBAA8\uC544 \uBCF4\uC138\uC694.", "Tap the heart by a camera to add it here."],
-    private: ["\uC0AC\uC9C4\uC740 \uC774 \uAE30\uAE30\uC5D0\uC11C\uB9CC \uCC98\uB9AC\uB429\uB2C8\uB2E4.", "Your photos stay on this device."],
-    sample: ["\uC0D8\uD50C \uC0AC\uC9C4", "Sample photo"],
-    grain: ["\uC785\uC790 \uBC14\uAFB8\uAE30", "New grain"],
-    code: ["\uCF54\uB4DC \uBCF4\uAE30", "View code"],
-    copy: ["\uCF54\uB4DC \uBCF5\uC0AC", "Copy code"],
-    close: ["\uB2EB\uAE30", "Close"],
-    processing: ["\uC0AC\uC9C4 \uCC98\uB9AC \uC911\u2026", "Developing\u2026"],
-    failed: ["\uC0AC\uC9C4\uC744 \uCC98\uB9AC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uB2E4\uB978 \uC774\uBBF8\uC9C0\uB97C \uC120\uD0DD\uD558\uC138\uC694.", "Could not process the image. Try another photo."],
-    copied: ["\uD544\uD130 \uC124\uC815 \uB9C1\uD06C\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4. \uC0AC\uC9C4\uC740 \uD3EC\uD568\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.", "Link copied. It shares settings only."],
-    saved: ["JPEG \uC800\uC7A5\uC744 \uC2DC\uC791\uD588\uC2B5\uB2C8\uB2E4.", "JPEG download started."],
-    local: ["\uB2E4\uC6B4\uB85C\uB4DC\uD55C \uD30C\uC77C\uC5D0\uC11C\uB294 \uCF54\uB4DC \uBCF4\uAE30\uB85C \uC124\uC815\uC744 \uBCF5\uC0AC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.", "Use View code to copy settings in this offline file."],
-    resetDone: ["\uD544\uD130 \uC124\uC815\uC744 \uCD08\uAE30\uD654\uD588\uC2B5\uB2C8\uB2E4.", "Settings reset."],
-    copiedCode: ["\uCF54\uB4DC\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4.", "Code copied."]
+    language: ["\uC5B8\uC5B4 \uC120\uD0DD", "Choose language", "\u9009\u62E9\u8BED\u8A00", "\u8A00\u8A9E\u3092\u9078\u629E"],
+    title: ["\uCE74\uBA54\uB77C \uC2A4\uD29C\uB514\uC624", "Camera Studio", "\u76F8\u673A\u5DE5\u4F5C\u5BA4", "\u30AB\u30E1\u30E9\u30B9\u30BF\u30B8\u30AA"],
+    description: ["\uB0B4 \uC0AC\uC9C4\uC5D0 \uCE74\uBA54\uB77C\uC640 \uD544\uB984 15\uC885\uC758 \uC0C9\uAC10\uC744 \uC801\uC6A9\uD558\uACE0 \uC6D0\uBCF8\uACFC \uBE44\uAD50\uD574 \uBCF4\uC138\uC694. \uBE0C\uB77C\uC6B0\uC800\uC5D0\uC11C \uC800\uC7A5\uD558\uACE0 \uC124\uC815\uC744 \uACF5\uC720\uD560 \uC218 \uC788\uC5B4\uC694.", "Try 15 camera and film looks on your own photos. Compare, save and share your settings, right in your browser.", "\u4E3A\u7167\u7247\u8BD5\u7528 15 \u6B3E\u76F8\u673A\u548C\u80F6\u7247\u6EE4\u955C\uFF0C\u5728\u6D4F\u89C8\u5668\u4E2D\u5BF9\u6BD4\u539F\u56FE\u3001\u4FDD\u5B58\u7167\u7247\u6216\u5206\u4EAB\u6EE4\u955C\u8BBE\u7F6E\u3002", "15\u7A2E\u985E\u306E\u30AB\u30E1\u30E9\u3084\u30D5\u30A3\u30EB\u30E0\u306E\u8272\u5408\u3044\u3092\u5199\u771F\u3067\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002\u30D6\u30E9\u30A6\u30B6\u3067\u30AA\u30EA\u30B8\u30CA\u30EB\u3068\u306E\u6BD4\u8F03\u3001\u4FDD\u5B58\u3001\u8A2D\u5B9A\u306E\u5171\u6709\u304C\u3067\u304D\u307E\u3059\u3002"],
+    firstPhone: ["iPhone (1\uC138\uB300)", "iPhone (1st generation)", "iPhone\uFF08\u7B2C\u4E00\u4EE3\uFF09", "iPhone\uFF08\u521D\u4EE3\uFF09"],
+    cameraType: ["\uCE74\uBA54\uB77C", "CAMERA", "\u76F8\u673A", "\u30AB\u30E1\u30E9"],
+    filmType: ["\uD544\uB984", "FILM", "\u80F6\u7247", "\u30D5\u30A3\u30EB\u30E0"],
+    phoneType: ["\uD734\uB300\uD3F0", "MOBILE", "\u624B\u673A", "\u643A\u5E2F\u96FB\u8A71"],
+    watch: ["\uC18C\uAC1C \uC601\uC0C1", "Watch preview", "\u89C2\u770B\u6F14\u793A", "\u7D39\u4ECB\u52D5\u753B"],
+    tourTitle: ["\uC0AC\uC9C4 \uD55C \uC7A5, 15\uAC00\uC9C0 \uC0C9\uAC10", "One photo. 15 looks.", "\u4E00\u5F20\u7167\u7247\uFF0C15 \u79CD\u98CE\u683C", "1\u679A\u306E\u5199\u771F\u300115\u901A\u308A\u306E\u8868\u60C5"],
+    project: ["\uCF54\uB4DC\uC5D0\uC11C\uB3C4 \uB9CC\uB098\uB294 filmlook", "Build with filmlook", "\u7528 filmlook \u5F00\u53D1", "filmlook \u3067\u958B\u767A\u3059\u308B"],
+    projectNote: ["\uBE0C\uB77C\uC6B0\uC800\uC640 Node.js\uC5D0\uC11C \uC2E4\uD589\uB418\uB294 \uC624\uD508 \uC18C\uC2A4 \uC0AC\uC9C4 \uD544\uD130\uC785\uB2C8\uB2E4. npm\uC758 \uAE30\uBCF8 10\uC885\uACFC \uC0C8\uB85C \uB9CC\uB4E0 5\uC885\uC744 \uC774\uACF3\uC5D0\uC11C \uBAA8\uB450 \uCCB4\uD5D8\uD558\uC138\uC694.", "An open-source photo library for browsers and Node.js. Try the 10 npm presets and 5 preview looks here.", "filmlook \u662F\u4E00\u6B3E\u9002\u7528\u4E8E\u6D4F\u89C8\u5668\u548C Node.js \u7684\u5F00\u6E90\u7167\u7247\u5904\u7406\u5E93\u3002\u8FD9\u91CC\u53EF\u4EE5\u8BD5\u7528 npm \u7248\u7684 10 \u6B3E\u6EE4\u955C\u548C 5 \u6B3E\u9884\u89C8\u6EE4\u955C\u3002", "\u30D6\u30E9\u30A6\u30B6\u3068 Node.js \u3067\u4F7F\u3048\u308B\u30AA\u30FC\u30D7\u30F3\u30BD\u30FC\u30B9\u306E\u5199\u771F\u52A0\u5DE5\u30E9\u30A4\u30D6\u30E9\u30EA\u3067\u3059\u3002npm \u7248\u306E10\u7A2E\u985E\u306B\u52A0\u3048\u3001\u65B0\u3057\u30445\u7A2E\u985E\u306E\u30D5\u30A3\u30EB\u30BF\u30FC\u3092\u5148\u884C\u4F53\u9A13\u3067\u304D\u307E\u3059\u3002"],
+    summary: ["\uC601\uC0C1 \uB0B4\uC6A9", "Video summary", "\u89C6\u9891\u7B80\u4ECB", "\u52D5\u753B\u306E\u6982\u8981"],
+    transcript: ["X100V, DSC-T1, Nokia 7650, G7 X Mark II, M11 Monochrom\uC758 \uC0C9\uAC10\uC744 \uCC28\uB840\uB85C \uBCF4\uC5EC\uC90D\uB2C8\uB2E4. \uC6D0\uBCF8 \uBE44\uAD50\uC640 \uC990\uACA8\uCC3E\uAE30 \uC0AC\uC6A9\uBC95\uC5D0 \uC774\uC5B4 \uD574\uC548 \uCCA0\uAE38 \uC0AC\uC9C4\uC5D0 \uC801\uC6A9\uD55C 15\uAC00\uC9C0 \uD544\uD130\uC640 \uC6D0\uBCF8\uC744 \uB450 \uC7A5\uC529 \uBE44\uAD50\uD569\uB2C8\uB2E4.", "The preview shows the X100V, DSC-T1, Nokia 7650, G7 X Mark II and M11 Monochrom looks, then the compare slider and favorites. Eight pairs show the original coastal train scene and all 15 looks.", "\u5148\u5C55\u793A X100V\u3001DSC-T1\u3001Nokia 7650\u3001G7 X Mark II \u548C M11 Monochrom \u7684\u8272\u8C03\uFF0C\u518D\u6F14\u793A\u5982\u4F55\u5BF9\u6BD4\u539F\u56FE\u548C\u6536\u85CF\u6EE4\u955C\u3002\u6700\u540E\u5206\u516B\u7EC4\u5BF9\u6BD4\u6D77\u8FB9\u5217\u8F66\u7684\u539F\u56FE\u548C 15 \u79CD\u6EE4\u955C\u6548\u679C\u3002", "X100V\u3001DSC-T1\u3001Nokia 7650\u3001G7 X Mark II\u3001M11 Monochrom \u306E\u8272\u5408\u3044\u3092\u7D39\u4ECB\u3057\u3001\u5143\u306E\u5199\u771F\u3068\u306E\u6BD4\u8F03\u3084\u304A\u6C17\u306B\u5165\u308A\u767B\u9332\u306E\u65B9\u6CD5\u3092\u5B9F\u6F14\u3057\u307E\u3059\u3002\u6700\u5F8C\u306B\u6D77\u6CBF\u3044\u306E\u96FB\u8ECA\u306E\u5199\u771F\u3067\u3001\u5143\u306E\u5199\u771F\u306815\u7A2E\u985E\u306E\u4ED5\u4E0A\u304C\u308A\u30922\u679A\u305A\u3064\u4E26\u3079\u3066\u6BD4\u8F03\u3057\u307E\u3059\u3002"],
+    installedCopy: ["\uC124\uCE58 \uBA85\uB839\uC5B4\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4.", "Install command copied.", "\u5DF2\u590D\u5236\u5B89\u88C5\u547D\u4EE4\u3002", "\u30A4\u30F3\u30B9\u30C8\u30FC\u30EB\u30B3\u30DE\u30F3\u30C9\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F\u3002"],
+    open: ["\uC0AC\uC9C4 \uC5F4\uAE30", "Open photo", "\u6253\u5F00\u7167\u7247", "\u5199\u771F\u3092\u958B\u304F"],
+    save: ["\uC800\uC7A5\uD558\uAE30", "Save JPEG", "\u4FDD\u5B58\u7167\u7247", "\u4FDD\u5B58"],
+    share: ["\uD544\uD130 \uB9C1\uD06C \uBCF5\uC0AC", "Copy look link", "\u590D\u5236\u6EE4\u955C\u94FE\u63A5", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u30EA\u30F3\u30AF\u3092\u30B3\u30D4\u30FC"],
+    favorite: ["\uC990\uACA8\uCC3E\uAE30", "Favorite", "\u6536\u85CF", "\u304A\u6C17\u306B\u5165\u308A"],
+    prev: ["\uC774\uC804 \uD544\uD130", "Previous look", "\u4E0A\u4E00\u6B3E\u6EE4\u955C", "\u524D\u306E\u30D5\u30A3\u30EB\u30BF\u30FC"],
+    next: ["\uB2E4\uC74C \uD544\uD130", "Next look", "\u4E0B\u4E00\u6B3E\u6EE4\u955C", "\u6B21\u306E\u30D5\u30A3\u30EB\u30BF\u30FC"],
+    original: ["\uC6D0\uBCF8", "Original", "\u539F\u56FE", "\u5143\u306E\u5199\u771F"],
+    compare: ["\uC6D0\uBCF8 \uBE44\uAD50", "Compare", "\u5BF9\u6BD4\u539F\u56FE", "\u5143\u306E\u5199\u771F\u3068\u6BD4\u8F03"],
+    expand: ["\uC0AC\uC9C4 \uD655\uB300 \uBC0F \uCD95\uC18C", "Toggle full screen", "\u5207\u6362\u5168\u5C4F", "\u5168\u753B\u9762\u8868\u793A\u3092\u5207\u308A\u66FF\u3048"],
+    strength: ["\uD544\uD130 \uAC15\uB3C4", "Intensity", "\u6EE4\u955C\u5F3A\u5EA6", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u5F37\u3055"],
+    stamp: ["\uB0A0\uC9DC \uD45C\uC2DC", "Date stamp", "\u65E5\u671F\u6C34\u5370", "\u65E5\u4ED8\u8868\u793A"],
+    random: ["\uB79C\uB364 \uD544\uD130", "Surprise me", "\u968F\u673A\u6EE4\u955C", "\u30E9\u30F3\u30C0\u30E0\u306B\u9078\u3076"],
+    reset: ["\uC124\uC815 \uCD08\uAE30\uD654", "Reset settings", "\u91CD\u7F6E\u8BBE\u7F6E", "\u8A2D\u5B9A\u3092\u30EA\u30BB\u30C3\u30C8"],
+    collection: ["\uD544\uD130 \uCEEC\uB809\uC158", "Collection", "\u6EE4\u955C\u5E93", "\u30D5\u30A3\u30EB\u30BF\u30FC\u4E00\u89A7"],
+    all: ["\uC804\uCCB4", "All", "\u5168\u90E8", "\u3059\u3079\u3066"],
+    camera: ["\uCE74\uBA54\uB77C", "Cameras", "\u76F8\u673A", "\u30AB\u30E1\u30E9"],
+    film: ["\uD544\uB984", "Film", "\u80F6\u7247", "\u30D5\u30A3\u30EB\u30E0"],
+    phone: ["\uD734\uB300\uD3F0", "Phones", "\u624B\u673A", "\u643A\u5E2F"],
+    favorites: ["\uC990\uACA8\uCC3E\uAE30", "Favorites", "\u6536\u85CF", "\u304A\u6C17\u306B\u5165\u308A"],
+    back: ["\uC774\uC804 \uBAA9\uB85D", "Scroll back", "\u5411\u5DE6\u6EDA\u52A8", "\u5DE6\u306B\u30B9\u30AF\u30ED\u30FC\u30EB"],
+    forward: ["\uB2E4\uC74C \uBAA9\uB85D", "Scroll forward", "\u5411\u53F3\u6EDA\u52A8", "\u53F3\u306B\u30B9\u30AF\u30ED\u30FC\u30EB"],
+    empty: ["\uCE74\uBA54\uB77C \uC606 \uD558\uD2B8\uB97C \uB20C\uB7EC \uC88B\uC544\uD558\uB294 \uD544\uD130\uB97C \uBAA8\uC544 \uBCF4\uC138\uC694.", "Tap the heart by a camera to add it here.", "\u70B9\u51FB\u76F8\u673A\u65C1\u7684\u7231\u5FC3\uFF0C\u5373\u53EF\u5728\u8FD9\u91CC\u6536\u85CF\u559C\u6B22\u7684\u6EE4\u955C\u3002", "\u30AB\u30E1\u30E9\u306E\u6A2A\u306E\u30CF\u30FC\u30C8\u3092\u62BC\u3059\u3068\u3001\u3053\u3053\u306B\u304A\u6C17\u306B\u5165\u308A\u306E\u30D5\u30A3\u30EB\u30BF\u30FC\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002"],
+    private: ["\uC0AC\uC9C4\uC740 \uC774 \uAE30\uAE30\uC5D0\uC11C\uB9CC \uCC98\uB9AC\uB429\uB2C8\uB2E4.", "Your photos stay on this device.", "\u7167\u7247\u4EC5\u5728\u6B64\u8BBE\u5907\u4E0A\u5904\u7406\u3002", "\u5199\u771F\u306F\u3053\u306E\u7AEF\u672B\u5185\u3067\u306E\u307F\u51E6\u7406\u3055\u308C\u307E\u3059\u3002"],
+    sample: ["\uC0D8\uD50C \uC0AC\uC9C4", "Sample photo", "\u793A\u4F8B\u7167\u7247", "\u30B5\u30F3\u30D7\u30EB\u5199\u771F"],
+    grain: ["\uC785\uC790 \uBC14\uAFB8\uAE30", "New grain", "\u66F4\u6362\u9897\u7C92", "\u7C92\u5B50\u3092\u5909\u3048\u308B"],
+    code: ["\uCF54\uB4DC \uBCF4\uAE30", "View code", "\u67E5\u770B\u4EE3\u7801", "\u30B3\u30FC\u30C9\u3092\u898B\u308B"],
+    copy: ["\uCF54\uB4DC \uBCF5\uC0AC", "Copy code", "\u590D\u5236\u4EE3\u7801", "\u30B3\u30FC\u30C9\u3092\u30B3\u30D4\u30FC"],
+    close: ["\uB2EB\uAE30", "Close", "\u5173\u95ED", "\u9589\u3058\u308B"],
+    processing: ["\uC0AC\uC9C4 \uCC98\uB9AC \uC911\u2026", "Developing\u2026", "\u6B63\u5728\u5904\u7406\u7167\u7247\u2026", "\u5199\u771F\u3092\u51E6\u7406\u4E2D\u2026"],
+    failed: ["\uC0AC\uC9C4\uC744 \uCC98\uB9AC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uB2E4\uB978 \uC774\uBBF8\uC9C0\uB97C \uC120\uD0DD\uD558\uC138\uC694.", "Could not process the image. Try another photo.", "\u65E0\u6CD5\u5904\u7406\u7167\u7247\uFF0C\u8BF7\u9009\u62E9\u5176\u4ED6\u56FE\u7247\u3002", "\u5199\u771F\u3092\u51E6\u7406\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u5225\u306E\u753B\u50CF\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044\u3002"],
+    copied: ["\uD544\uD130 \uC124\uC815 \uB9C1\uD06C\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4. \uC0AC\uC9C4\uC740 \uD3EC\uD568\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.", "Link copied. It shares settings only.", "\u5DF2\u590D\u5236\u94FE\u63A5\u3002\u4EC5\u5206\u4EAB\u6EE4\u955C\u8BBE\u7F6E\uFF0C\u4E0D\u5305\u542B\u7167\u7247\u3002", "\u30EA\u30F3\u30AF\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F\u3002\u5171\u6709\u3055\u308C\u308B\u306E\u306F\u8A2D\u5B9A\u306E\u307F\u3067\u3001\u5199\u771F\u306F\u542B\u307E\u308C\u307E\u305B\u3093\u3002"],
+    saved: ["JPEG \uC800\uC7A5\uC744 \uC2DC\uC791\uD588\uC2B5\uB2C8\uB2E4.", "JPEG download started.", "\u5DF2\u5F00\u59CB\u4E0B\u8F7D JPEG \u56FE\u7247\u3002", "JPEG \u306E\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3092\u958B\u59CB\u3057\u307E\u3057\u305F\u3002"],
+    resetDone: ["\uD544\uD130 \uC124\uC815\uC744 \uCD08\uAE30\uD654\uD588\uC2B5\uB2C8\uB2E4.", "Settings reset.", "\u5DF2\u91CD\u7F6E\u6EE4\u955C\u8BBE\u7F6E\u3002", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u8A2D\u5B9A\u3092\u30EA\u30BB\u30C3\u30C8\u3057\u307E\u3057\u305F\u3002"],
+    copiedCode: ["\uCF54\uB4DC\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4.", "Code copied.", "\u5DF2\u590D\u5236\u4EE3\u7801\u3002", "\u30B3\u30FC\u30C9\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F\u3002"]
   };
 
   // demo/app.js
@@ -590,25 +634,44 @@ dialog pre{max-height:50vh}
     seed: number("seed", 1, 9999, 7),
     stamp: params.get("stamp") !== "0"
   };
-  var lang = navigator.language.startsWith("ko") ? 0 : 1;
+  var savedLanguage;
   var favorites = /* @__PURE__ */ new Set();
   try {
-    if (localStorage.filmLang) lang = Number(localStorage.filmLang === "en");
+    savedLanguage = localStorage.filmLang;
     favorites = new Set(JSON.parse(localStorage.filmFav || "[]").filter((n) => keys.includes(n)));
   } catch {
   }
+  var lang = languageIndex(params.get("lang"), savedLanguage, ...navigator.languages || [], navigator.language);
+  for (const { code, label: label2 } of languages) {
+    const option = new Option(label2, code);
+    option.lang = code;
+    $("language").add(option);
+  }
   var category = "all";
   var t = (id) => words[id][lang];
-  var label = (key) => F.presets[key].label;
+  var label = (key) => key === "early-phone" ? t("firstPhone") : F.presets[key].label;
   var hasStamp = (key) => F.presets[key].steps.some((s) => s.effect === "dateStamp");
   var frames = $("frames");
   var stage = $("stage");
   var tiles = /* @__PURE__ */ new Map();
   var options = () => ({ intensity: state.strength / 100, seed: state.seed, dateStamp: state.stamp });
   document.querySelectorAll("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
+  function describeLook() {
+    const [cat, year] = collection[state.look];
+    $("type").textContent = t(cat + "Type") + "  /  " + year;
+    $("details").classList.toggle("long", label(state.look).length >= 22);
+    $("name").textContent = $("edited").textContent = label(state.look);
+    $("desc").textContent = collection[state.look][4 + lang];
+  }
   function language() {
-    document.documentElement.lang = lang ? "en" : "ko";
-    $("language").textContent = lang ? "\uD55C\uAD6D\uC5B4" : "EN";
+    const locale = languages[lang];
+    document.documentElement.lang = locale.code;
+    document.title = "filmlook \u2014 " + t("title");
+    document.querySelector('meta[name="description"]').content = t("description");
+    $("language").value = locale.code;
+    $("currentLanguage").textContent = locale.label;
+    for (const [key, button] of tiles) button.querySelector("span").textContent = label(key);
+    describeLook();
     document.querySelectorAll("[data-t]").forEach((el) => el.textContent = t(el.dataset.t));
     document.querySelectorAll("[data-tip]").forEach((el) => {
       el.title = t(el.dataset.tip);
@@ -620,14 +683,25 @@ dialog pre{max-height:50vh}
       $("link").setAttribute("aria-label", t("code"));
     }
     $("open").setAttribute("aria-label", t("open"));
-    $("desc").textContent = collection[state.look][4 + lang];
+    $("save").setAttribute("aria-label", t("save"));
+    if ($("tour")) {
+      const player = $("tour").querySelector("video");
+      for (const track of player.textTracks) {
+        track.mode = track.language === locale.code && locale.code !== "en" ? "showing" : "disabled";
+      }
+    }
   }
-  $("language").onclick = () => {
-    lang = 1 - lang;
+  $("language").onchange = (event) => {
+    lang = languageIndex(event.target.value);
     language();
     try {
-      localStorage.filmLang = document.documentElement.lang;
+      localStorage.filmLang = languages[lang].code;
     } catch {
+    }
+    if (params.has("lang") && location.protocol !== "file:") {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", languages[lang].code);
+      history.replaceState(null, "", url);
     }
   };
   var timer;
@@ -823,14 +897,11 @@ self.onmessage = ({data}) => {
   function select(key, direction = 1) {
     const change = state.look !== key;
     state.look = key;
-    const [cat, year, kind, colors] = collection[key];
+    const [, , kind, colors] = collection[key];
     const palette = colors.split(" ").map((c) => "#" + c);
     document.documentElement.style.setProperty("--accent", palette[0]);
     document.body.style.backgroundColor = "color-mix(in srgb," + palette[0] + " 4%,#fffefa)";
-    $("type").textContent = { camera: "CAMERA", film: "FILM", phone: "MOBILE" }[cat] + "  /  " + year;
-    $("details").classList.toggle("long", label(key).length >= 22);
-    $("name").textContent = $("edited").textContent = label(key);
-    $("desc").textContent = collection[key][4 + lang];
+    describeLook();
     const gear = drawGear(kind, palette);
     const old = $("gear").lastElementChild;
     if (change && !motion.matches && old) {
@@ -919,7 +990,7 @@ self.onmessage = ({data}) => {
     if (stage.hasPointerCapture(e.pointerId)) move(e);
   };
   document.onkeydown = (e) => {
-    if (document.querySelector("dialog[open]") || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector("dialog[open]") || ["INPUT", "SELECT"].includes(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape" && stage.classList.contains("zoom")) $("expand").click();
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
@@ -956,7 +1027,7 @@ self.onmessage = ({data}) => {
       return;
     }
     const url = new URL(location.pathname, location.origin);
-    url.search = new URLSearchParams({ ...state, stamp: Number(state.stamp) });
+    url.search = new URLSearchParams({ ...state, stamp: Number(state.stamp), lang: languages[lang].code });
     try {
       await navigator.clipboard.writeText(url.href);
       toast("copied");

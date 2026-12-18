@@ -166,7 +166,7 @@ Everything runs on the CPU with typed arrays, and blur cost does not grow with r
 
 ## Demo
 
-`npm run demo` builds `demo/index.html`, a standalone editor in Korean and English. Drop in a photo and use the arrow keys to switch looks. In Compare mode, drag the divider or move it with the arrow keys. The heart saves a preset in local storage. The hosted demo can copy a link containing just the settings. The offline file offers a code snippet instead. JPEG exports are capped at 4096 px on the longest edge.
+`npm run demo` builds `demo/index.html`, a standalone editor in Korean, English, Simplified Chinese and Japanese. Drop in a photo and use the arrow keys to switch looks. In Compare mode, drag the divider or move it with the arrow keys. The heart saves a preset in local storage. The hosted demo can copy a link containing just the settings. The offline file offers a code snippet instead. JPEG exports are capped at 4096 px on the longest edge.
 
 The sample scene is AI-generated. The demo embeds Pretendard Variable under the [SIL Open Font License](demo/OFL.txt). Add each new preset to `demo/gear.js` with its illustration, palette and translated description.
 

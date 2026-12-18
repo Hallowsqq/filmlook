@@ -1,5 +1,5 @@
 import {collection, drawGear} from './gear.js';
-import {icon, words} from './ui.js';
+import {icon, words, languages, languageIndex} from './ui.js';
 
 const $ = id => document.getElementById(id);
 const F = window.Filmlook;
@@ -14,15 +14,21 @@ const state = {
   look:keys.includes(params.get('look')) ? params.get('look') : keys[0],
   strength:number('strength',0,100,100), seed:number('seed',1,9999,7), stamp:params.get('stamp') !== '0'
 };
-let lang = navigator.language.startsWith('ko') ? 0 : 1;
+let savedLanguage;
 let favorites = new Set();
 try {
-  if(localStorage.filmLang) lang = Number(localStorage.filmLang === 'en');
+  savedLanguage = localStorage.filmLang;
   favorites = new Set(JSON.parse(localStorage.filmFav || '[]').filter(n => keys.includes(n)));
 } catch {}
+let lang = languageIndex(params.get('lang'), savedLanguage, ...(navigator.languages || []), navigator.language);
+for(const {code,label} of languages) {
+  const option = new Option(label,code);
+  option.lang = code;
+  $('language').add(option);
+}
 let category = 'all';
 const t = id => words[id][lang];
-const label = key => F.presets[key].label;
+const label = key => key==='early-phone' ? t('firstPhone') : F.presets[key].label;
 const hasStamp = key => F.presets[key].steps.some(s => s.effect === 'dateStamp');
 const frames = $('frames');
 const stage = $('stage');
@@ -30,9 +36,22 @@ const tiles = new Map();
 const options = () => ({ intensity:state.strength/100, seed:state.seed, dateStamp:state.stamp });
 
 document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+function describeLook() {
+  const [cat,year] = collection[state.look];
+  $('type').textContent = t(cat+'Type')+'  /  '+year;
+  $('details').classList.toggle('long',label(state.look).length>=22);
+  $('name').textContent=$('edited').textContent=label(state.look);
+  $('desc').textContent=collection[state.look][4+lang];
+}
 function language() {
-  document.documentElement.lang = lang ? 'en' : 'ko';
-  $('language').textContent = lang ? '한국어' : 'EN';
+  const locale = languages[lang];
+  document.documentElement.lang = locale.code;
+  document.title = 'filmlook — ' + t('title');
+  document.querySelector('meta[name="description"]').content=t('description');
+  $('language').value = locale.code;
+  $('currentLanguage').textContent = locale.label;
+  for(const [key,button] of tiles) button.querySelector('span').textContent=label(key);
+  describeLook();
   document.querySelectorAll('[data-t]').forEach(el => el.textContent=t(el.dataset.t));
   document.querySelectorAll('[data-tip]').forEach(el => {
     el.title=t(el.dataset.tip);
@@ -44,12 +63,23 @@ function language() {
     $('link').setAttribute('aria-label',t('code'));
   }
   $('open').setAttribute('aria-label',t('open'));
-  $('desc').textContent = collection[state.look][4+lang];
+  $('save').setAttribute('aria-label',t('save'));
+  if ($('tour')) {
+    const player = $('tour').querySelector('video');
+    for(const track of player.textTracks) {
+      track.mode = track.language === locale.code && locale.code !== 'en' ? 'showing' : 'disabled';
+    }
+  }
 }
-$('language').onclick = () => {
-  lang = 1-lang;
+$('language').onchange = event => {
+  lang = languageIndex(event.target.value);
   language();
-  try { localStorage.filmLang = document.documentElement.lang; } catch {}
+  try { localStorage.filmLang = languages[lang].code; } catch {}
+  if (params.has('lang') && location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.set('lang',languages[lang].code);
+    history.replaceState(null,'',url);
+  }
 };
 let timer;
 function toast(message) {
@@ -213,14 +243,11 @@ function controls() {
 function select(key,direction=1) {
   const change=state.look!==key;
   state.look=key;
-  const [cat,year,kind,colors]=collection[key];
+  const [,,kind,colors]=collection[key];
   const palette=colors.split(' ').map(c=>'#'+c);
   document.documentElement.style.setProperty('--accent',palette[0]);
   document.body.style.backgroundColor='color-mix(in srgb,'+palette[0]+' 4%,#fffefa)';
-  $('type').textContent=({camera:'CAMERA',film:'FILM',phone:'MOBILE'})[cat]+'  /  '+year;
-  $('details').classList.toggle('long',label(key).length>=22);
-  $('name').textContent=$('edited').textContent=label(key);
-  $('desc').textContent=collection[key][4+lang];
+  describeLook();
   const gear=drawGear(kind,palette);
   const old=$('gear').lastElementChild;
   if(change&&!motion.matches && old) {
@@ -289,7 +316,7 @@ stage.onpointerdown=e=>{
 };
 stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))move(e);};
 document.onkeydown=e=>{
-  if(document.querySelector('dialog[open]')||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(document.querySelector('dialog[open]')||['INPUT','SELECT'].includes(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape'&&stage.classList.contains('zoom')) $('expand').click();
   if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
     e.preventDefault();
@@ -321,7 +348,7 @@ $('save').onclick=async()=>{
 $('link').onclick=async()=>{
   if(location.protocol==='file:') { $('code').click(); return; }
   const url=new URL(location.pathname,location.origin);
-  url.search=new URLSearchParams({...state,stamp:Number(state.stamp)});
+  url.search=new URLSearchParams({...state,stamp:Number(state.stamp),lang:languages[lang].code});
   try {await navigator.clipboard.writeText(url.href);toast('copied');}
   catch {prompt(t('share'),url.href);}
 };
