@@ -1,7 +1,7 @@
 # filmlook
 
 Retro camera and film looks for images, in a few lines of JavaScript.
-[Try the demo](https://noninggg.github.io/filmlook/) with the original iPhone, Nokia 7650, Fujifilm X100V and more. Save a JPEG or copy a link to your settings. Photos stay on your device.
+**[Try the live demo](https://noninggg.github.io/filmlook/)** with the original iPhone, Nokia 7650, Fujifilm X100V and more. Save a JPEG or copy a link to your settings. Photos stay on your device.
 
 - **Zero dependencies.** Pure TypeScript on typed arrays. Runs in browsers, Web Workers, Node, Deno and Bun.
 - **Works on plain pixels.** Pass anything shaped like `ImageData` (`{ width, height, data }`), get the same back.
